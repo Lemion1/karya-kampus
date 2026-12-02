@@ -10,7 +10,8 @@ use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-#[Middleware(['auth', 'role:admin'])]
+#[Middleware('auth')]
+#[Middleware('role:admin')]
 class AnalyticsController extends Controller
 {
     public function index(AcademicMetricsService $metricsService): View

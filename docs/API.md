@@ -50,7 +50,7 @@ curl -X POST http://localhost:8000/api/v1/login \
     "token_type": "Bearer",
     "user": {
       "id": 3,
-      "name": "Siti Aisyah",
+      "name": "Sulthan Ghalib",
       "email": "mahasiswa@karyakampus.test",
       "role": "mahasiswa"
     }
@@ -150,7 +150,7 @@ curl http://localhost:8000/api/v2/publications \
         },
         "author": {
           "id": 3,
-          "name": "Siti Aisyah"
+          "name": "Sulthan Ghalib"
         },
         "topics": ["Laravel", "Basis Data"]
       }

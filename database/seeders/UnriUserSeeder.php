@@ -46,7 +46,7 @@ class UnriUserSeeder extends Seeder
 
         $this->createUserWithProfile([
             'faculty_id' => $fmipa->id,
-            'name' => 'Sulthan Mahasiswa SI',
+            'name' => 'Sulthan Ghalib',
             'email' => 'mahasiswa@karyakampus.test',
             'phone' => '081275000003',
             'password' => $password,

@@ -13,7 +13,7 @@
             <label for="email" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Email</label>
             <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
                 placeholder="nama@karyakampus.test"
-                class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400">
             @error('email')
                 <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
             @enderror
@@ -23,7 +23,8 @@
             <label for="password" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Kata Sandi</label>
             <div class="relative mt-1.5">
                 <input id="password" type="password" name="password" required autocomplete="current-password"
-                    class="block w-full rounded-lg border border-slate-300 bg-slate-50 py-2.5 ps-3.5 pe-10 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                    placeholder="••••••••"
+                    class="block w-full rounded-lg border border-slate-300 bg-white py-2.5 ps-3.5 pe-10 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400">
                 <button type="button" aria-label="Tampilkan kata sandi"
                     onclick="const p = document.getElementById('password'); p.type = p.type === 'password' ? 'text' : 'password';"
                     class="absolute inset-y-0 end-0 flex items-center pe-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
