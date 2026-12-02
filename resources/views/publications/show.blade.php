@@ -108,6 +108,42 @@
             @endcannot
         @endauth
     </x-card>
+
+    <x-card class="mx-auto mt-6 max-w-3xl" padding="p-8">
+        <h2 class="text-lg font-bold text-slate-900">Diskusi Akademik ({{ $publication->comments->count() }})</h2>
+
+        @auth
+            <form id="ajax-comment-form" data-url="{{ route('comments.store', $publication) }}" class="mt-4 space-y-3">
+                <textarea id="comment-body" name="body" rows="3" placeholder="Tulis pertanyaan atau tanggapan Anda..."
+                    class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500"></textarea>
+                <p id="comment-error" class="hidden text-xs text-rose-600"></p>
+                <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
+                    Kirim Komentar (Ajax)
+                </button>
+            </form>
+        @endauth
+
+        <div id="comments-list" class="mt-6 space-y-3">
+            @forelse ($publication->comments as $comment)
+                <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4" data-comment-id="{{ $comment->id }}">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-800">{{ $comment->user->name }}</p>
+                        <p class="mt-1 text-sm text-slate-700">{{ $comment->body }}</p>
+                    </div>
+                    @auth
+                        @if (auth()->id() === $comment->user_id || auth()->user()?->role === \App\Enums\UserRole::Admin)
+                            <button type="button" data-delete-url="{{ route('comments.destroy', $comment) }}"
+                                class="ajax-delete-comment text-xs font-medium text-rose-600 hover:underline">
+                                Hapus
+                            </button>
+                        @endif
+                    @endauth
+                </div>
+            @empty
+                <p id="comments-empty" class="text-sm text-slate-500">Belum ada diskusi pada karya ini.</p>
+            @endforelse
+        </div>
+    </x-card>
 @endsection
 
 @prepend('styles')
@@ -121,3 +157,76 @@
         console.debug('Signed download tersedia untuk publikasi ini.');
     </script>
 @endPushIf
+
+@push('scripts')
+    <script>
+        (() => {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+            const form = document.getElementById('ajax-comment-form');
+            const list = document.getElementById('comments-list');
+            const errorBox = document.getElementById('comment-error');
+
+            if (form && list) {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    if (errorBox) {
+                        errorBox.classList.add('hidden');
+                        errorBox.textContent = '';
+                    }
+                    const textarea = document.getElementById('comment-body');
+                    const response = await fetch(form.dataset.url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrf,
+                        },
+                        body: JSON.stringify({ body: textarea.value }),
+                    });
+
+                    const payload = await response.json();
+                    if (!response.ok) {
+                        if (errorBox) {
+                            errorBox.textContent = payload.errors?.body?.[0] ?? payload.message ?? 'Gagal mengirim komentar.';
+                            errorBox.classList.remove('hidden');
+                        }
+                        return;
+                    }
+
+                    document.getElementById('comments-empty')?.remove();
+                    const item = document.createElement('div');
+                    item.className = 'flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4';
+                    item.dataset.commentId = payload.data.id;
+                    item.innerHTML = `
+                        <div>
+                            <p class="text-xs font-semibold text-slate-800"></p>
+                            <p class="mt-1 text-sm text-slate-700"></p>
+                        </div>
+                        <button type="button" data-delete-url="/comments/${payload.data.id}" class="ajax-delete-comment text-xs font-medium text-rose-600 hover:underline">Hapus</button>
+                    `;
+                    item.querySelector('p:first-child').textContent = payload.data.user?.name ?? 'Anda';
+                    item.querySelector('p:last-child').textContent = payload.data.body;
+                    list.prepend(item);
+                    textarea.value = '';
+                });
+            }
+
+            if (list) {
+                list.addEventListener('click', async (e) => {
+                    const btn = e.target.closest('.ajax-delete-comment');
+                    if (!btn) return;
+                    const res = await fetch(btn.dataset.deleteUrl, {
+                        method: 'DELETE',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrf,
+                        },
+                    });
+                    if (res.ok) {
+                        btn.closest('[data-comment-id]')?.remove();
+                    }
+                });
+            }
+        })();
+    </script>
+@endpush

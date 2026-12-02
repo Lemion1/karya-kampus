@@ -15,12 +15,12 @@
         @endauth
     </div>
 
-    <form method="GET" action="{{ route('publications.index') }}" class="mt-6 flex flex-wrap items-center gap-3">
-        <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari judul catatan atau modul..."
+    <form id="publication-filter-form" method="GET" action="{{ route('publications.index') }}" class="mt-6 flex flex-wrap items-center gap-3">
+        <input id="publication-search-input" type="text" name="q" value="{{ request('q') }}" placeholder="Cari judul catatan atau modul..."
             @readonly(false)
             class="w-full max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500">
 
-        <select name="category" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+        <select id="publication-category-select" name="category" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
             <option value="">Semua Kategori</option>
             @foreach (\App\Enums\PublicationCategory::cases() as $category)
                 <option value="{{ $category->value }}" @selected(request('category') === $category->value)>
@@ -35,6 +35,7 @@
         </button>
     </form>
 
+    <div id="publication-list-container">
     @fragment('publication-list')
         <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($publications as $publication)
@@ -71,4 +72,35 @@
             {{ $publications->links() }}
         </div>
     @endfragment
+    </div>
 @endsection
+
+@push('scripts')
+    <script>
+        (() => {
+            const form = document.getElementById('publication-filter-form');
+            const input = document.getElementById('publication-search-input');
+            const select = document.getElementById('publication-category-select');
+            const container = document.getElementById('publication-list-container');
+            if (!form || !container) return;
+
+            let timer;
+            const loadFragment = async () => {
+                const params = new URLSearchParams(new FormData(form));
+                params.set('fragment', '1');
+                const res = await fetch(`${form.action}?${params.toString()}`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                if (res.ok) {
+                    container.innerHTML = await res.text();
+                }
+            };
+
+            input?.addEventListener('input', () => {
+                clearTimeout(timer);
+                timer = setTimeout(loadFragment, 250);
+            });
+            select?.addEventListener('change', loadFragment);
+        })();
+    </script>
+@endpush

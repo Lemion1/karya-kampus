@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentDownloadController;
@@ -119,6 +120,12 @@ Route::post('/publications/{publication}/publish', PublishPublicationController:
 Route::post('/publications/{publication}/appreciate', [PointTransferController::class, 'store'])
     ->middleware('auth')
     ->name('publications.appreciate');
+Route::post('/publications/{publication}/comments', [CommentController::class, 'store'])
+    ->middleware('auth')
+    ->name('comments.store');
+Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('comments.destroy');
 
 Route::get('/documents/{publication}/download', DocumentDownloadController::class)
     ->middleware('signed')

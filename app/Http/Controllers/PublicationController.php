@@ -31,7 +31,7 @@ class PublicationController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
         $request->mergeIfMissing([
             'per_page' => 10,
@@ -68,11 +68,17 @@ class PublicationController extends Controller implements HasMiddleware
             ->paginate($perPage)
             ->withQueryString();
 
-        return view('publications.index', [
+        $viewData = [
             'publications' => $publications,
             'topics' => Topic::query()->orderBy('name')->get(),
             'filters' => $filters,
-        ]);
+        ];
+
+        if ($request->boolean('fragment') || $request->ajax()) {
+            return response(view('publications.index', $viewData)->fragment('publication-list'));
+        }
+
+        return view('publications.index', $viewData);
     }
 
     public function create(): View

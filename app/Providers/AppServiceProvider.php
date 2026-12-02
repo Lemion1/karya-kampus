@@ -7,11 +7,14 @@ use App\Models\User;
 use App\Support\ReadingTime;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\Response as AccessResponse;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -37,6 +40,17 @@ class AppServiceProvider extends ServiceProvider
         $this->configureBlade();
         $this->configureAuthorization();
         $this->configureResponseMacros();
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Configure API rate limiting.
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(60)->by(
+            $request->user()?->id ?: $request->ip()
+        ));
     }
 
     /**
