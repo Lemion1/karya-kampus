@@ -103,7 +103,8 @@ class RoutingTest extends TestCase
     {
         $this->get('/publications')->assertOk();
         $this->get('/publications/create')->assertRedirect('/login');
-        $this->get('/events')->assertRedirect('/login');
+        $this->get('/events')->assertOk();
+        $this->get('/events/create')->assertRedirect('/login');
     }
 
     public function test_invokable_publish_controller_publishes_draft(): void

@@ -171,11 +171,9 @@
                     <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Agenda Mendatang</h2>
                     <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Seminar, workshop, &amp; kompetisi kampus.</p>
                 </div>
-                @auth
-                    <a href="{{ route('events.index') }}" class="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400">
-                        Semua →
-                    </a>
-                @endauth
+                <a href="{{ route('events.index') }}" class="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400">
+                    Semua →
+                </a>
             </div>
 
             <div class="mt-5 space-y-3">
@@ -187,7 +185,7 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <h3 class="line-clamp-2 text-sm font-semibold text-slate-900 dark:text-white">
-                                <a href="{{ auth()->check() ? route('events.show', $event) : route('login') }}" class="hover:text-emerald-600 dark:hover:text-emerald-400">
+                                <a href="{{ route('events.show', $event) }}" class="hover:text-emerald-600 dark:hover:text-emerald-400">
                                     {{ $event->title }}
                                 </a>
                             </h3>

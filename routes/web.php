@@ -62,6 +62,9 @@ Route::metadata([
             ])
             ->name('explore.index');
 
+        Route::get('/faculties/{faculty:code}', 'byFaculty')->name('faculties.show');
+        Route::get('/study-programs/{studyProgram:slug}', 'byStudyProgram')->name('study-programs.show');
+
         Route::get('/categories/{category}', 'byCategory')->name('categories.show');
 
         Route::get('/contributors/id/{id}', 'byContributorId')

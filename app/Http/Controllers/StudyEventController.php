@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
-#[Middleware('auth')]
+#[Middleware('auth', except: ['index', 'show'])]
 class StudyEventController extends Controller
 {
     public function index(Request $request): View

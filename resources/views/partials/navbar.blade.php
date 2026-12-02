@@ -126,9 +126,7 @@
             <x-nav-menu color="emerald" class="mt-3 flex-col items-start gap-2 border-t border-slate-100 pt-3 md:mt-0 md:flex-row md:items-center md:gap-6 md:border-0 md:pt-0 dark:border-slate-800">
                 <x-nav-item :href="route('explore.index')" :active="request()->routeIs('explore.*')">Jelajah</x-nav-item>
                 <x-nav-item :href="route('publications.index')" :active="request()->routeIs('publications.*')">Publikasi</x-nav-item>
-                @auth
-                    <x-nav-item :href="route('events.index')" :active="request()->routeIs('events.*')">Agenda</x-nav-item>
-                @endauth
+                <x-nav-item :href="route('events.index')" :active="request()->routeIs('events.*')">Agenda</x-nav-item>
                 <x-nav-item :href="route('about')" :active="request()->routeIs('about')">Tentang</x-nav-item>
                 <x-nav-item :href="route('contact')" :active="request()->routeIs('contact')">Kontak</x-nav-item>
                 @guest

@@ -56,7 +56,9 @@
                         {{ mb_strtoupper(mb_substr($publication->user->name, 0, 2)) }}
                     </span>
                     <div>
-                        <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ $publication->user->name }}</p>
+                        <a href="{{ route('contributors.by-id', $publication->user_id) }}" class="text-sm font-semibold text-slate-900 hover:text-emerald-600 dark:text-white dark:hover:text-emerald-400">
+                            {{ $publication->user->name }}
+                        </a>
                         <p class="text-xs text-slate-500 dark:text-slate-400">
                             {{ $publication->user->faculty?->name ?? $publication->user->role->label() }}
                             @if ($publication->published_at)
@@ -69,7 +71,9 @@
                 @if ($publication->topics->isNotEmpty())
                     <div class="flex flex-wrap gap-1.5">
                         @foreach ($publication->topics as $topic)
-                            <x-badge color="slate">#{{ $topic->name }}</x-badge>
+                            <a href="{{ route('publications.index', ['topic' => $topic->slug]) }}" class="transition hover:opacity-80">
+                                <x-badge color="slate">#{{ $topic->name }}</x-badge>
+                            </a>
                         @endforeach
                     </div>
                 @endif

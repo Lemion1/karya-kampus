@@ -6,6 +6,7 @@ use App\Enums\PublicationCategory;
 use App\Enums\UserRole;
 use App\Models\Faculty;
 use App\Models\Publication;
+use App\Models\StudyProgram;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\View\View;
@@ -27,6 +28,47 @@ class ExploreController extends Controller
                 ->withCount(['studyPrograms', 'publications'])
                 ->orderBy('name')
                 ->get(),
+        ]);
+    }
+
+    public function byFaculty(Faculty $faculty): View
+    {
+        $faculty->load([
+            'studyPrograms' => fn ($q) => $q->orderBy('degree')->orderBy('name'),
+            'users' => fn ($q) => $q->with('profile.studyProgram')->orderBy('name'),
+        ]);
+
+        $publications = $faculty->publications()
+            ->published()
+            ->with(['user', 'topics'])
+            ->latest('published_at')
+            ->paginate(9);
+
+        return view('explore.faculty', [
+            'faculty' => $faculty,
+            'publications' => $publications,
+        ]);
+    }
+
+    public function byStudyProgram(StudyProgram $studyProgram): View
+    {
+        $studyProgram->load([
+            'faculty',
+            'profiles.user' => fn ($q) => $q->orderBy('name'),
+        ]);
+
+        $userIds = $studyProgram->profiles->pluck('user_id')->filter()->values();
+
+        $publications = Publication::published()
+            ->whereIn('user_id', $userIds)
+            ->with(['user', 'topics'])
+            ->latest('published_at')
+            ->paginate(9);
+
+        return view('explore.study-program', [
+            'studyProgram' => $studyProgram,
+            'contributors' => $studyProgram->profiles->pluck('user')->filter()->values(),
+            'publications' => $publications,
         ]);
     }
 

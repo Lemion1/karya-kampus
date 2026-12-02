@@ -44,14 +44,15 @@
             </h2>
             <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 @foreach ($faculties as $faculty)
-                    <div class="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+                    <a href="{{ route('faculties.show', $faculty) }}"
+                        class="group block rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-2xs transition hover:border-emerald-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-700/70">
                         <div class="flex items-center justify-between gap-2">
                             <x-badge color="emerald">{{ $faculty->code }}</x-badge>
                             <span class="text-[11px] font-medium text-slate-400 tabular-nums dark:text-slate-500">{{ $faculty->study_programs_count }} Prodi</span>
                         </div>
-                        <p class="mt-2 line-clamp-2 text-xs font-semibold text-slate-900 dark:text-white">{{ $faculty->name }}</p>
+                        <p class="mt-2 line-clamp-2 text-xs font-semibold text-slate-900 transition group-hover:text-emerald-600 dark:text-white dark:group-hover:text-emerald-400">{{ $faculty->name }}</p>
                         <p class="mt-1 text-[11px] text-slate-500 tabular-nums dark:text-slate-400">{{ $faculty->publications_count }} karya</p>
-                    </div>
+                    </a>
                 @endforeach
             </div>
         </section>
