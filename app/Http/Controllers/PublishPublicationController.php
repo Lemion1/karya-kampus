@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PublicationStatus;
+use App\Events\PublicationPublished;
 use App\Models\Publication;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,6 +16,8 @@ class PublishPublicationController extends Controller
             'status' => PublicationStatus::Published,
             'published_at' => $publication->published_at ?? now(),
         ]);
+
+        PublicationPublished::dispatch($publication);
 
         return redirect()
             ->route('publications.show', $publication)

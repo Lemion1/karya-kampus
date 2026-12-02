@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
+use App\Events\CommentPosted;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
 use App\Models\Publication;
@@ -29,6 +30,8 @@ class CommentController extends Controller
         ]);
 
         $comment->load('user');
+
+        CommentPosted::dispatch($comment);
 
         return response()->apiSuccess(
             CommentResource::make($comment),

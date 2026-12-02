@@ -65,4 +65,68 @@
             </div>
         </x-card>
     </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <x-card>
+            <x-slot:header>
+                <h2 class="font-semibold text-slate-900">Distribusi Karya per Kategori (Chart.js)</h2>
+            </x-slot:header>
+            <div class="h-64">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </x-card>
+
+        <x-card>
+            <x-slot:header>
+                <h2 class="font-semibold text-slate-900">Distribusi Karya per Fakultas (Chart.js)</h2>
+            </x-slot:header>
+            <div class="h-64">
+                <canvas id="facultyChart"></canvas>
+            </div>
+        </x-card>
+    </div>
 @endsection
+
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        (() => {
+            if (typeof Chart === 'undefined') return;
+
+            const categoryData = {{ Js::from(collect($rawCategoryStats)->map(fn ($r) => ['label' => $r->category, 'total' => (int) $r->total])->values()) }};
+            const facultyData = {{ Js::from(collect($facultyRankings)->map(fn ($r) => ['label' => $r->faculty_code, 'total' => (int) $r->publication_count])->values()) }};
+
+            const catCtx = document.getElementById('categoryChart');
+            if (catCtx) {
+                new Chart(catCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: categoryData.map(item => item.label),
+                        datasets: [{
+                            data: categoryData.map(item => item.total),
+                            backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#ec4899'],
+                        }],
+                    },
+                    options: { responsive: true, maintainAspectRatio: false },
+                });
+            }
+
+            const facCtx = document.getElementById('facultyChart');
+            if (facCtx) {
+                new Chart(facCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: facultyData.map(item => item.label),
+                        datasets: [{
+                            label: 'Jumlah Karya',
+                            data: facultyData.map(item => item.total),
+                            backgroundColor: '#4f46e5',
+                            borderRadius: 6,
+                        }],
+                    },
+                    options: { responsive: true, maintainAspectRatio: false },
+                });
+            }
+        })();
+    </script>
+@endpush
