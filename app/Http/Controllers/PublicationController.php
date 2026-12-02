@@ -8,6 +8,7 @@ use App\Enums\PublicationStatus;
 use App\Http\Requests\StorePublicationRequest;
 use App\Http\Requests\UpdatePublicationRequest;
 use App\Http\Resources\PublicationResource;
+use App\Models\Faculty;
 use App\Models\Publication;
 use App\Models\Topic;
 use App\Services\PublicationService;
@@ -41,7 +42,7 @@ class PublicationController extends Controller implements HasMiddleware
         $perPage = min(50, max(1, $request->integer('per_page', 10)));
         $publishedOnly = $request->boolean('published_only', true);
         $fromDate = $request->date('from');
-        $filters = $request->only(['q', 'category', 'topic', 'from', 'per_page']);
+        $filters = $request->only(['q', 'category', 'faculty', 'topic', 'from', 'per_page']);
 
         $query = Publication::query()
             ->when($publishedOnly, fn ($q) => $q->published())
@@ -50,6 +51,10 @@ class PublicationController extends Controller implements HasMiddleware
                 $q->where('title', 'like', "%{$keyword}%");
             })
             ->when($fromDate !== null, fn ($q) => $q->whereDate('published_at', '>=', $fromDate))
+            ->when($request->filled('faculty'), function ($q) use ($request): void {
+                $facultyCode = $request->string('faculty')->trim()->toString();
+                $q->whereHas('user.faculty', fn ($fq) => $fq->where('code', $facultyCode));
+            })
             ->when($request->has('topic') && $request->filled('topic'), function ($q) use ($request): void {
                 $slug = $request->string('topic')->trim()->toString();
                 $q->whereHas('topics', fn ($topicQuery) => $topicQuery->where('slug', $slug));
@@ -63,7 +68,7 @@ class PublicationController extends Controller implements HasMiddleware
         });
 
         $publications = $query
-            ->with(['user', 'topics'])
+            ->with(['user.faculty', 'topics'])
             ->latest('published_at')
             ->paginate($perPage)
             ->withQueryString();
@@ -71,6 +76,7 @@ class PublicationController extends Controller implements HasMiddleware
         $viewData = [
             'publications' => $publications,
             'topics' => Topic::query()->orderBy('name')->get(),
+            'faculties' => Faculty::query()->orderBy('name')->get(),
             'filters' => $filters,
         ];
 
@@ -128,9 +134,23 @@ class PublicationController extends Controller implements HasMiddleware
             );
         }
 
+        $relatedPublications = Publication::published()
+            ->where('id', '!=', $publication->id)
+            ->where(function ($q) use ($publication): void {
+                $q->where('category', $publication->category);
+                if ($publication->user?->faculty_id) {
+                    $q->orWhereHas('user', fn ($uq) => $uq->where('faculty_id', $publication->user->faculty_id));
+                }
+            })
+            ->with(['user.faculty', 'topics'])
+            ->latest('published_at')
+            ->take(3)
+            ->get();
+
         return response()
             ->view('publications.show', [
                 'publication' => $publication,
+                'relatedPublications' => $relatedPublications,
             ])
             ->withHeaders([
                 'X-Content-Format' => 'html',

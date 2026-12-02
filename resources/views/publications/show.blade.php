@@ -232,6 +232,15 @@
                 @endforelse
             </div>
         </x-card>
+
+        @if (isset($relatedPublications) && $relatedPublications->isNotEmpty())
+            <section class="mt-8">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Publikasi Terkait</h2>
+                <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    @each('partials.publication-card', $relatedPublications, 'publication')
+                </div>
+            </section>
+        @endif
     </div>
 @endsection
 

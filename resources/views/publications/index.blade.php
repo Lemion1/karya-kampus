@@ -5,12 +5,14 @@
 @section('content')
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Repositori Akademik</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                Repositori Akademik {{ config('campus.short_name') }}
+            </span>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
                 Publikasi &amp; Modul Kampus
             </h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Catatan kuliah, modul praktikum, ringkasan jurnal, dan karya mahasiswa terkurasi.
+                Catatan kuliah, modul praktikum, ringkasan jurnal, dan karya mahasiswa lintas 10 fakultas.
             </p>
         </div>
 
@@ -35,7 +37,7 @@
     </div>
 
     <x-card padding="p-4" class="mt-6">
-        <form id="publication-filter-form" method="GET" action="{{ route('publications.index') }}" class="flex flex-col gap-3 md:flex-row md:items-center">
+        <form id="publication-filter-form" method="GET" action="{{ route('publications.index') }}" class="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div class="relative flex-1">
                 <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-slate-400">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -57,10 +59,14 @@
                 @endforeach
             </select>
 
-            <select name="published_only"
+            <select id="publication-faculty-select" name="faculty"
                 class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
-                <option value="1" @selected(request('published_only', '1') === '1')>Hanya Terbit</option>
-                <option value="0" @selected(request('published_only') === '0')>Semua Status</option>
+                <option value="">Semua Fakultas</option>
+                @foreach ($faculties ?? [] as $faculty)
+                    <option value="{{ $faculty->code }}" @selected(request('faculty') === $faculty->code)>
+                        {{ $faculty->code }} — {{ $faculty->name }}
+                    </option>
+                @endforeach
             </select>
 
             <div class="flex items-center gap-2">
@@ -68,7 +74,7 @@
                     class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700">
                     Filter
                 </button>
-                @if (request()->hasAny(['q', 'category', 'topic']) && (request()->filled('q') || request()->filled('category') || request()->filled('topic')))
+                @if (request()->hasAny(['q', 'category', 'faculty', 'topic']) && (request()->filled('q') || request()->filled('category') || request()->filled('faculty') || request()->filled('topic')))
                     <a href="{{ route('publications.index') }}"
                         class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
                         Reset
@@ -82,25 +88,76 @@
     @fragment('publication-list')
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($publications as $publication)
+                @php
+                    $excerpt = \Illuminate\Support\Str::limit(trim(strip_tags(\Illuminate\Support\Str::markdown($publication->body))), 120);
+                @endphp
                 <article @class([
-                    'group flex flex-col overflow-hidden rounded-xl border bg-white p-5 shadow-xs transition hover:border-emerald-300 hover:shadow-md dark:bg-slate-900 dark:hover:border-emerald-700/70',
+                    'group flex flex-col overflow-hidden rounded-xl border bg-white shadow-xs transition hover:border-emerald-300 hover:shadow-md dark:bg-slate-900 dark:hover:border-emerald-700/70',
                     'border-emerald-200 ring-1 ring-emerald-500/20 dark:border-emerald-800/70' => $loop->first,
                     'border-slate-200/80 dark:border-slate-800' => ! $loop->first,
                 ]) @style(['border-left-width: 4px' => $loop->first])>
-                    <div class="flex items-center justify-between gap-2">
-                        <x-badge color="emerald">{{ $publication->category->label() }}</x-badge>
-                        <span class="text-[11px] font-medium text-slate-400 tabular-nums dark:text-slate-500">#{{ $loop->iteration }}</span>
-                    </div>
+                    <a href="{{ route('publications.show', $publication) }}" class="relative block aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-slate-800">
+                        @if ($publication->cover_path)
+                            <img src="{{ Storage::disk('public')->url($publication->cover_path) }}" alt="{{ $publication->title }}"
+                                class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]">
+                        @else
+                            <div class="flex h-full w-full flex-col justify-between bg-gradient-to-br from-emerald-50 to-slate-100 p-4 dark:from-emerald-950/50 dark:to-slate-900">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                    {{ $publication->category->label() }}
+                                </span>
+                                <p class="line-clamp-2 text-sm font-bold text-slate-800 dark:text-slate-100">{{ $publication->title }}</p>
+                            </div>
+                        @endif
+                    </a>
 
-                    <h2 class="mt-3 line-clamp-2 text-base font-semibold leading-snug text-slate-900 dark:text-white">
-                        <a href="{{ route('publications.show', $publication) }}" class="transition hover:text-emerald-600 dark:hover:text-emerald-400">
-                            {{ $publication->title }}
-                        </a>
-                    </h2>
+                    <div class="flex flex-1 flex-col p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <x-badge color="emerald">{{ $publication->category->label() }}</x-badge>
+                                @if ($publication->user?->faculty)
+                                    <x-badge color="slate">{{ $publication->user->faculty->code }}</x-badge>
+                                @endif
+                                @if ($publication->document_path)
+                                    <x-badge color="amber">PDF</x-badge>
+                                @endif
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-400 tabular-nums dark:text-slate-500">#{{ $loop->iteration }}</span>
+                        </div>
 
-                    <div class="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                        <span class="truncate font-medium text-slate-700 dark:text-slate-300">{{ $publication->user?->name ?? 'Civitas UNRI' }}</span>
-                        <span class="shrink-0 tabular-nums">@datetime($publication->published_at)</span>
+                        <h2 class="mt-3 line-clamp-2 text-base font-semibold leading-snug text-slate-900 dark:text-white">
+                            <a href="{{ route('publications.show', $publication) }}" class="transition hover:text-emerald-600 dark:hover:text-emerald-400">
+                                {{ $publication->title }}
+                            </a>
+                        </h2>
+
+                        <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                            {{ $excerpt }}
+                        </p>
+
+                        @if ($publication->topics->isNotEmpty())
+                            <div class="mt-3 flex flex-wrap gap-1.5">
+                                @foreach ($publication->topics->take(3) as $topic)
+                                    <a href="{{ route('publications.index', ['topic' => $topic->slug]) }}"
+                                        class="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-300">
+                                        #{{ $topic->name }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        <div class="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                                    {{ mb_strtoupper(mb_substr($publication->user?->name ?? 'KK', 0, 2)) }}
+                                </span>
+                                <span class="truncate font-medium text-slate-700 dark:text-slate-300">{{ $publication->user?->name ?? 'Civitas UNRI' }}</span>
+                            </div>
+                            <div class="flex shrink-0 items-center gap-2 text-[11px] tabular-nums">
+                                <span>{{ new \App\Support\ReadingTime($publication->body) }}</span>
+                                <span>•</span>
+                                <span>{{ number_format($publication->views_count) }} views</span>
+                            </div>
+                        </div>
                     </div>
                 </article>
             @empty
@@ -126,7 +183,8 @@
         (() => {
             const form = document.getElementById('publication-filter-form');
             const input = document.getElementById('publication-search-input');
-            const select = document.getElementById('publication-category-select');
+            const categorySelect = document.getElementById('publication-category-select');
+            const facultySelect = document.getElementById('publication-faculty-select');
             const container = document.getElementById('publication-list-container');
             if (!form || !container) return;
 
@@ -146,7 +204,8 @@
                 clearTimeout(timer);
                 timer = setTimeout(loadFragment, 250);
             });
-            select?.addEventListener('change', loadFragment);
+            categorySelect?.addEventListener('change', loadFragment);
+            facultySelect?.addEventListener('change', loadFragment);
         })();
     </script>
 @endpush

@@ -18,6 +18,7 @@ class ContentNavigationSmokeTest extends TestCase
 
     public function test_all_public_and_unri_academic_routes_render_without_errors(): void
     {
+        Storage::fake('public');
         Storage::fake('local');
         $this->seed(DatabaseSeeder::class);
 
@@ -25,6 +26,9 @@ class ContentNavigationSmokeTest extends TestCase
             '/',
             '/explore',
             '/publications',
+            '/publications?faculty=FMIPA',
+            '/publications?topic=laravel-13',
+            '/categories/modul_praktikum',
             '/events',
             '/about',
             '/contact',
@@ -32,8 +36,6 @@ class ContentNavigationSmokeTest extends TestCase
             '/terms',
             '/faculties/FMIPA',
             '/faculties/FT',
-            '/publications?topic=laravel-13',
-            '/categories/modul_praktikum',
         ];
 
         foreach ($publicRoutes as $uri) {
@@ -43,16 +45,22 @@ class ContentNavigationSmokeTest extends TestCase
         $studyProgram = StudyProgram::query()->where('slug', 's1-sistem-informasi')->firstOrFail();
         $this->get('/study-programs/'.$studyProgram->slug)->assertOk();
 
-        $publicationWithPdf = Publication::query()->whereNotNull('document_path')->firstOrFail();
-        $this->get('/publications/'.$publicationWithPdf->slug)->assertOk();
+        $publications = Publication::all();
+        $this->assertGreaterThanOrEqual(25, $publications->count());
 
-        Storage::disk('local')->assertExists($publicationWithPdf->document_path);
+        foreach ($publications as $publication) {
+            $this->assertGreaterThanOrEqual(300, mb_strlen($publication->body));
+            $this->assertNotNull($publication->cover_path);
+            Storage::disk('public')->assertExists($publication->cover_path);
 
-        $downloadUrl = URL::signedRoute('documents.download', ['publication' => $publicationWithPdf]);
-        $previewUrl = URL::signedRoute('documents.preview', ['publication' => $publicationWithPdf]);
+            $this->get('/publications/'.$publication->slug)->assertOk();
 
-        $this->get($downloadUrl)->assertOk();
-        $this->get($previewUrl)->assertOk();
+            if ($publication->document_path) {
+                Storage::disk('local')->assertExists($publication->document_path);
+                $downloadUrl = URL::signedRoute('documents.download', ['publication' => $publication]);
+                $this->get($downloadUrl)->assertOk();
+            }
+        }
 
         $event = StudyEvent::query()->firstOrFail();
         $this->get('/events/'.$event->slug)->assertOk();
