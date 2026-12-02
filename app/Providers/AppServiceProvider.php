@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +26,20 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureRouting();
+    }
+
+    /**
+     * Configure global route patterns and explicit route model bindings.
+     */
+    protected function configureRouting(): void
+    {
+        Route::pattern('id', '[0-9]+');
+
+        Route::bind('contributor', fn (string $value): User => User::query()
+            ->where('name', $value)
+            ->orWhere('id', $value)
+            ->firstOrFail());
     }
 
     /**
