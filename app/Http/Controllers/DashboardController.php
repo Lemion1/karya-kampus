@@ -28,6 +28,12 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'user' => $user,
+            'widgetComponent' => 'widgets.academic-summary',
+            'chartData' => [
+                'publications' => $user->publications()->count(),
+                'published' => Publication::published()->where('user_id', $user->id)->count(),
+                'points' => $user->points,
+            ],
             'publicationsCount' => $user->publications()->count(),
             'publishedCount' => Publication::published()->where('user_id', $user->id)->count(),
             'upcomingEventsCount' => StudyEvent::query()->where('event_date', '>=', now())->count(),

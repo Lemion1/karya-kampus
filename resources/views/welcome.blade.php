@@ -35,21 +35,7 @@
         <div class="lg:col-span-2">
             <h2 class="text-xl font-bold text-slate-900">Publikasi Terbaru</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                @forelse ($latestPublications as $publication)
-                    <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-                        <span class="inline-block rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">
-                            {{ $publication->category->label() }}
-                        </span>
-                        <h3 class="mt-3 text-base font-semibold text-slate-900">
-                            {{ $publication->title }}
-                        </h3>
-                        <p class="mt-1 text-xs text-slate-500">
-                            Oleh {{ $publication->user->name }} • {{ $publication->published_at?->translatedFormat('d M Y') }}
-                        </p>
-                    </article>
-                @empty
-                    <p class="text-sm text-slate-500">Belum ada publikasi terbit.</p>
-                @endforelse
+                @each('partials.publication-card', $latestPublications, 'publication', 'partials.empty-publications')
             </div>
         </div>
 

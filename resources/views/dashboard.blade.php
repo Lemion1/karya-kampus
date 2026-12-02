@@ -1,18 +1,35 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard — KaryaKampus')
+@section('subtitle', 'Ringkasan aktivitas akademik, karya terbit, dan agenda kampus Anda.')
+
+@inject('metrics', 'App\Services\AcademicMetricsService')
 
 @section('content')
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Halo, {{ $user->name }}</h1>
-            <p class="text-sm text-slate-500">
-                Peran: <span class="font-medium text-slate-700">{{ $user->role->label() }}</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-2xl font-bold text-slate-900">Halo, {{ $user->name }}</h1>
+                @includeWhen($user->is_verified_member, 'partials.verified-badge')
+            </div>
+            <p class="mt-1 text-sm text-slate-500">
+                Peran:
+                @switch($user->role->value)
+                    @case('admin')
+                        <x-badge color="rose">Admin Kampus</x-badge>
+                        @break
+                    @case('dosen')
+                        <x-badge color="indigo">Dosen</x-badge>
+                        @break
+                    @default
+                        <x-badge color="slate">Mahasiswa</x-badge>
+                @endswitch
                 @if ($user->faculty)
-                    • {{ $user->faculty->name }} ({{ $user->faculty->code }})
+                    <span class="ml-1">• {{ $user->faculty->name }} ({{ $user->faculty->code }})</span>
                 @endif
             </p>
         </div>
+
         <div class="flex gap-3">
             <a href="{{ route('profile.show') }}" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                 Lihat Profil
@@ -23,56 +40,105 @@
         </div>
     </div>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-xl border border-slate-200 bg-white p-5">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Karya Saya</p>
-            <p class="mt-2 text-3xl font-bold text-slate-900">{{ $publicationsCount }}</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-5">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Karya Terbit</p>
-            <p class="mt-2 text-3xl font-bold text-indigo-600">{{ $publishedCount }}</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-5">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Poin Akademik</p>
-            <p class="mt-2 text-3xl font-bold text-emerald-600">{{ $user->points }}</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-5">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Agenda Mendatang</p>
-            <p class="mt-2 text-3xl font-bold text-amber-600">{{ $upcomingEventsCount }}</p>
-        </div>
+    <div class="mt-6">
+        <x-dynamic-component :component="$widgetComponent" :user="$user" :published-count="$publishedCount" />
     </div>
 
-    <div class="mt-8 grid gap-6 lg:grid-cols-2">
-        <div class="rounded-xl border border-slate-200 bg-white p-6">
-            <h2 class="text-lg font-semibold text-slate-900">Publikasi Terakhir Anda</h2>
-            <div class="mt-4 divide-y divide-slate-100">
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <x-card padding="p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Karya Saya</p>
+            <p class="mt-2 text-3xl font-bold text-slate-900">{{ $publicationsCount }}</p>
+        </x-card>
+        <x-card padding="p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Karya Terbit (Global)</p>
+            <p class="mt-2 text-3xl font-bold text-indigo-600">{{ $metrics->totalPublished() }}</p>
+        </x-card>
+        <x-card padding="p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Poin Akademik</p>
+            <p class="mt-2 text-3xl font-bold text-emerald-600">{{ $user->points }}</p>
+        </x-card>
+        <x-card padding="p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Agenda Mendatang</p>
+            <p class="mt-2 text-3xl font-bold text-amber-600">{{ $metrics->totalUpcomingEvents() }}</p>
+        </x-card>
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-3">
+        <x-card class="lg:col-span-2">
+            <x-slot:header>
+                <h2 class="text-lg font-semibold text-slate-900">Publikasi Terakhir Anda</h2>
+            </x-slot:header>
+
+            <div class="divide-y divide-slate-100">
                 @forelse ($recentPublications as $publication)
-                    <div class="py-3">
-                        <p class="font-medium text-slate-900">{{ $publication->title }}</p>
-                        <p class="text-xs text-slate-500">
-                            {{ $publication->category->label() }} • Status: {{ $publication->status->label() }}
+                    @if ($loop->iteration > 5)
+                        @break
+                    @endif
+                    <div @class([
+                        'py-3',
+                        'bg-indigo-50/40 px-2 rounded-lg' => $loop->first,
+                    ])>
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="font-medium text-slate-900">{{ $loop->iteration }}. {{ $publication->title }}</p>
+                            <span class="text-xs text-slate-400">Sisa {{ $loop->remaining }}</span>
+                        </div>
+                        <p class="mt-0.5 text-xs text-slate-500">
+                            {{ $publication->category->label() }} • Status: {{ $publication->status->label() }} • @datetime($publication->created_at)
                         </p>
                     </div>
                 @empty
                     <p class="py-3 text-sm text-slate-500">Anda belum memiliki publikasi.</p>
                 @endforelse
             </div>
-        </div>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-6">
-            <h2 class="text-lg font-semibold text-slate-900">Agenda Kampus Terdekat</h2>
-            <div class="mt-4 divide-y divide-slate-100">
-                @forelse ($upcomingEvents as $event)
-                    <div class="py-3">
-                        <p class="font-medium text-slate-900">{{ $event->title }}</p>
-                        <p class="text-xs text-slate-500">
-                            {{ $event->event_date->translatedFormat('d M Y, H:i') }} • {{ $event->location }}
-                        </p>
-                    </div>
-                @empty
-                    <p class="py-3 text-sm text-slate-500">Tidak ada agenda terdekat.</p>
-                @endforelse
+            <x-slot:footer>
+                <a href="{{ route('publications.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">
+                    Lihat semua publikasi →
+                </a>
+            </x-slot:footer>
+        </x-card>
+
+        <div class="space-y-6">
+            <x-card>
+                <x-slot:header>
+                    <h2 class="text-lg font-semibold text-slate-900">Agenda Kampus Terdekat</h2>
+                </x-slot:header>
+
+                <div class="divide-y divide-slate-100">
+                    @forelse ($upcomingEvents as $event)
+                        @if (! $event->event_date)
+                            @continue
+                        @endif
+                        <div class="py-3">
+                            <p class="font-medium text-slate-900">{{ $event->title }}</p>
+                            <p class="text-xs text-slate-500">
+                                @datetime($event->event_date) • {{ $event->location }}
+                            </p>
+                        </div>
+                    @empty
+                        <p class="py-3 text-sm text-slate-500">Tidak ada agenda terdekat.</p>
+                    @endforelse
+                </div>
+            </x-card>
+
+            @includeIsolated('partials.sidebar-tip', [
+                'tipTitle' => 'Target Kontribusi Semester',
+                'tipBody' => 'Bagikan minimal 3 catatan kuliah untuk membuka lencana Kontributor Aktif.',
+            ])
+
+            <div class="flex gap-1">
+                @for ($i = 1; $i <= 3; $i++)
+                    <span class="h-2 flex-1 rounded-full {{ $i <= min(3, $publicationsCount) ? 'bg-indigo-600' : 'bg-slate-200' }}"></span>
+                @endfor
             </div>
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    @once
+        <script>
+            window.karyaKampusDashboard = {{ Js::from($chartData) }};
+        </script>
+    @endonce
+@endpush
