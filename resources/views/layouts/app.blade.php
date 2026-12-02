@@ -17,12 +17,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+<body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased transition-colors duration-150 dark:bg-slate-950 dark:text-slate-100">
     @include('partials.navbar')
 
     <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         @hasSection('subtitle')
-            <p class="mb-4 text-sm text-slate-500">@yield('subtitle')</p>
+            <p class="mb-5 text-sm text-slate-500 dark:text-slate-400">@yield('subtitle')</p>
         @endif
 
         @includeIf('partials.announcements')
