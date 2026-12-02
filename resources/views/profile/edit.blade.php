@@ -18,7 +18,7 @@
             <div>
                 <label for="name" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Lengkap</label>
                 <input id="name" type="text" name="name" value="{{ old('name', $user->name) }}" required
-                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                 @error('name')
                     <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
                 @enderror
@@ -27,7 +27,7 @@
             <div>
                 <label for="phone" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Nomor Telepon</label>
                 <input id="phone" type="text" name="phone" value="{{ old('phone', $user->phone) }}" required
-                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                 @error('phone')
                     <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
                 @enderror
@@ -78,7 +78,7 @@
                 <div>
                     <label for="prodi" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Prodi (Opsional jika tidak ada di daftar)</label>
                     <input id="prodi" type="text" name="prodi" value="{{ old('prodi', $profile->prodi) }}"
-                        class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                        class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                     @error('prodi')
                         <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
                     @enderror
@@ -87,7 +87,7 @@
                 <div>
                     <label for="angkatan" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Angkatan</label>
                     <input id="angkatan" type="number" name="angkatan" value="{{ old('angkatan', $profile->angkatan) }}"
-                        class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                        class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                     @error('angkatan')
                         <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
                     @enderror
@@ -97,7 +97,7 @@
             <div>
                 <label for="bio" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Bio Akademik</label>
                 <textarea id="bio" name="bio" rows="3"
-                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 p-3.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">{{ old('bio', $profile->bio) }}</textarea>
+                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 p-3.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">{{ old('bio', $profile->bio) }}</textarea>
                 @error('bio')
                     <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
                 @enderror
@@ -106,7 +106,7 @@
             <div>
                 <label for="linkedin_url" class="block text-sm font-medium text-slate-700 dark:text-slate-300">URL LinkedIn</label>
                 <input id="linkedin_url" type="url" name="linkedin_url" value="{{ old('linkedin_url', $profile->linkedin_url) }}" placeholder="https://linkedin.com/in/username"
-                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                 @error('linkedin_url')
                     <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
                 @enderror

@@ -35,6 +35,21 @@
         @apply outline-2 outline-offset-2 outline-emerald-600;
     }
 
+    .dark input:not([type='checkbox']):not([type='radio']):not([type='file']),
+    .dark textarea,
+    .dark select {
+        background-color: #1e293b;
+        color: #f1f5f9;
+        border-color: #334155;
+    }
+
+    .dark input:not([type='checkbox']):not([type='radio']):not([type='file']):focus,
+    .dark textarea:focus,
+    .dark select:focus {
+        background-color: #1e293b;
+        color: #f1f5f9;
+    }
+
     .dark input:-webkit-autofill,
     .dark input:-webkit-autofill:hover,
     .dark input:-webkit-autofill:focus,

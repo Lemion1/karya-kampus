@@ -46,7 +46,7 @@
                 </div>
                 <input id="publication-search-input" type="text" name="q" value="{{ request('q') }}" placeholder="Cari judul catatan kuliah atau modul..."
                     @readonly(false)
-                    class="block w-full rounded-lg border border-slate-300 bg-slate-50 py-2 ps-9 pe-3 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400">
+                    class="block w-full rounded-lg border border-slate-300 bg-slate-50 py-2 ps-9 pe-3 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400">
             </div>
 
             <select id="publication-category-select" name="category"

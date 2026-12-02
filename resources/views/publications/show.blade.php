@@ -131,7 +131,7 @@
                         <form method="POST" action="{{ route('publications.appreciate', $publication) }}" class="flex items-center gap-2">
                             @csrf
                             <input id="amount" type="number" name="amount" value="5" min="1" max="50"
-                                class="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                class="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:bg-slate-900">
                             <button type="submit" class="rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-700">
                                 Kirim Poin
                             </button>
@@ -191,7 +191,7 @@
             @auth
                 <form id="ajax-comment-form" data-url="{{ route('comments.store', $publication) }}" class="mt-4 space-y-3">
                     <textarea id="comment-body" name="body" rows="3" placeholder="Tulis pertanyaan, koreksi, atau tanggapan Anda..."
-                        class="block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400"></textarea>
+                        class="block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400"></textarea>
                     <p id="comment-error" class="hidden text-xs text-rose-600 dark:text-rose-400"></p>
                     <button type="submit" id="comment-submit-btn"
                         class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60">

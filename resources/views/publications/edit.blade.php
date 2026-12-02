@@ -18,7 +18,7 @@
             <div>
                 <label for="title" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Judul Karya</label>
                 <input id="title" type="text" name="title" value="{{ old('title', $publication->title) }}" required
-                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                 @error('title') <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p> @enderror
             </div>
 
@@ -68,7 +68,7 @@
             <div>
                 <label for="body" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Isi Materi (Markdown)</label>
                 <textarea id="body" name="body" rows="9" required
-                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 p-3.5 font-mono text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">{{ old('body', $publication->body) }}</textarea>
+                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 p-3.5 font-mono text-sm text-slate-900 focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">{{ old('body', $publication->body) }}</textarea>
                 @error('body') <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p> @enderror
             </div>
 
