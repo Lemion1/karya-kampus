@@ -233,7 +233,7 @@ Seluruh akun demo hasil `UnriUserSeeder` menggunakan kata sandi **`password`**:
 | Peran | Nama | Email | Fakultas / Prodi | Poin |
 |---|---|---|---|---|
 | **Admin Kampus** | `Admin KaryaKampus UNRI` | `admin@karyakampus.test` | FMIPA — S1 Sistem Informasi | `500` |
-| **Dosen** | `Dr. Hendra Wijaya, M.Kom.` | `dosen@karyakampus.test` | FMIPA — S1 Sistem Informasi | `380` |
+| **Dosen** | `Al Aminuddin, S.T., M.Sc` | `dosen@karyakampus.test` | FMIPA — S1 Sistem Informasi | `380` |
 | **Mahasiswa** | `Sulthan Ghalib` | `mahasiswa@karyakampus.test` | FMIPA — S1 Sistem Informasi | `200` |
 
 Selain 3 akun demo di atas, seeder juga menghasilkan **20 civitas akademika** (1 dosen dan 1 mahasiswa pada setiap 10 Fakultas UNRI), **25 publikasi Markdown**, **25 cover SVG**, **25 lampiran PDF**, **12 agenda kampus UNRI**, **87 komentar diskusi**, dan **30 log aktivitas**.

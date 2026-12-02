@@ -54,13 +54,84 @@
         </button>
     </form>
 
-    <div class="mt-5 rounded-lg border border-slate-200/80 bg-slate-50 p-3 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
-        <p class="font-semibold text-slate-700 dark:text-slate-300">Akun Demo (password: <code class="font-mono">password</code>)</p>
-        <p class="mt-1">admin@karyakampus.test • dosen@karyakampus.test • mahasiswa@karyakampus.test</p>
+    @php
+        $demoAccounts = [
+            ['role' => 'Admin', 'name' => 'Admin KaryaKampus UNRI', 'email' => 'admin@karyakampus.test'],
+            ['role' => 'Dosen', 'name' => 'Al Aminuddin, S.T., M.Sc', 'email' => 'dosen@karyakampus.test'],
+            ['role' => 'Mahasiswa', 'name' => 'Sulthan Ghalib', 'email' => 'mahasiswa@karyakampus.test'],
+        ];
+    @endphp
+
+    <div class="mt-6 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/50">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-200/70 pb-2 dark:border-slate-700">
+            <span class="text-xs font-semibold text-slate-800 dark:text-slate-100">Akun Demo Pengujian</span>
+            <span class="rounded bg-white px-2 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+                pw: <span class="select-all font-semibold">password</span>
+            </span>
+        </div>
+
+        <div class="mt-2.5 space-y-2">
+            @foreach ($demoAccounts as $account)
+                <div class="flex flex-col gap-2 rounded-lg border border-slate-200/70 bg-white p-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700/80 dark:bg-slate-900">
+                    <div class="min-w-0">
+                        <p class="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                            <span class="text-emerald-700 dark:text-emerald-400">{{ $account['role'] }}:</span>
+                            {{ $account['name'] }}
+                        </p>
+                        <p class="mt-0.5 truncate font-mono text-[11px] text-slate-500 select-all dark:text-slate-400">
+                            {{ $account['email'] }}
+                        </p>
+                    </div>
+
+                    <div class="flex shrink-0 items-center gap-1.5">
+                        <button type="button" data-copy-email="{{ $account['email'] }}"
+                            class="demo-copy-btn inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+                            </svg>
+                            <span>Salin</span>
+                        </button>
+                        <button type="button" data-fill-email="{{ $account['email'] }}"
+                            class="demo-fill-btn rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-emerald-700">
+                            Isi Form
+                        </button>
+                    </div>
+                </div>
+            @endforeach
+        </div>
     </div>
 
     <p class="mt-5 text-center text-sm text-slate-600 dark:text-slate-400">
         Belum punya akun?
         <a href="{{ route('register') }}" class="font-semibold text-emerald-600 hover:underline dark:text-emerald-400">Daftar di sini</a>
     </p>
+
+    <script>
+        (() => {
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+
+            document.querySelectorAll('.demo-copy-btn').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const email = btn.dataset.copyEmail;
+                    if (!email || !navigator.clipboard) return;
+                    await navigator.clipboard.writeText(email);
+                    const label = btn.querySelector('span');
+                    if (label) {
+                        const prev = label.textContent;
+                        label.textContent = 'Disalin';
+                        setTimeout(() => { label.textContent = prev; }, 1500);
+                    }
+                });
+            });
+
+            document.querySelectorAll('.demo-fill-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (emailInput) emailInput.value = btn.dataset.fillEmail ?? '';
+                    if (passwordInput) passwordInput.value = 'password';
+                    emailInput?.focus();
+                });
+            });
+        })();
+    </script>
 @endsection
