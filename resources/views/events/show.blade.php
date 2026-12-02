@@ -24,17 +24,23 @@
             </div>
         @endif
 
-        <div class="mt-6 flex gap-3 border-t border-slate-100 pt-4">
-            <a href="{{ route('events.edit', $event) }}" class="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                Edit
-            </a>
-            <form method="POST" action="{{ route('events.destroy', $event) }}">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700">
-                    Hapus
-                </button>
-            </form>
-        </div>
+        @canany(['update', 'delete'], $event)
+            <div class="mt-6 flex gap-3 border-t border-slate-100 pt-4">
+                @can('update', $event)
+                    <a href="{{ route('events.edit', $event) }}" class="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                        Edit
+                    </a>
+                @endcan
+                @can('delete', $event)
+                    <form method="POST" action="{{ route('events.destroy', $event) }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700">
+                            Hapus
+                        </button>
+                    </form>
+                @endcan
+            </div>
+        @endcanany
     </x-card>
 @endsection

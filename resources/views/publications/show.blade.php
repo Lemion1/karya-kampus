@@ -58,26 +58,54 @@
         @endif
 
         @auth
-            <div class="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
-                <a href="{{ route('publications.edit', $publication) }}" class="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                    Edit
-                </a>
-                @if ($publication->status !== \App\Enums\PublicationStatus::Published)
-                    <form method="POST" action="{{ route('publications.publish', $publication) }}">
+            @if (auth()->id() !== $publication->user_id)
+                <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+                    <form method="POST" action="{{ route('publications.appreciate', $publication) }}" class="flex flex-wrap items-center gap-3">
                         @csrf
-                        <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
-                            Terbitkan Sekarang
+                        <label for="amount" class="text-xs font-semibold text-amber-900">Kirim Apresiasi Poin ke Penulis:</label>
+                        <input id="amount" type="number" name="amount" value="5" min="1" max="50"
+                            class="w-20 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs">
+                        <button type="submit" class="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">
+                            Kirim Poin
                         </button>
                     </form>
-                @endif
-                <form method="POST" action="{{ route('publications.destroy', $publication) }}">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700">
-                        Hapus
-                    </button>
-                </form>
-            </div>
+                    @error('amount') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+            @endif
+
+            @canany(['update', 'delete'], $publication)
+                <div class="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
+                    @can('update', $publication)
+                        <a href="{{ route('publications.edit', $publication) }}" class="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                            Edit
+                        </a>
+                        @if ($publication->status !== \App\Enums\PublicationStatus::Published)
+                            <form method="POST" action="{{ route('publications.publish', $publication) }}">
+                                @csrf
+                                <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
+                                    Terbitkan Sekarang
+                                </button>
+                            </form>
+                        @endif
+                    @elsecan('access-admin')
+                        <span class="text-xs text-slate-500">Mode Admin</span>
+                    @endcan
+
+                    @can('delete', $publication)
+                        <form method="POST" action="{{ route('publications.destroy', $publication) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700">
+                                Hapus
+                            </button>
+                        </form>
+                    @endcan
+                </div>
+            @endcanany
+
+            @cannot('update', $publication)
+                <p class="mt-4 text-xs text-slate-400">Anda melihat karya ini sebagai pembaca.</p>
+            @endcannot
         @endauth
     </x-card>
 @endsection

@@ -76,6 +76,7 @@ class PublicationController extends Controller implements HasMiddleware
 
     public function show(Publication $publication): View
     {
+        $publication->increment('views_count');
         $publication->load(['user.faculty', 'topics', 'comments.user']);
 
         return view('publications.show', [
@@ -83,8 +84,10 @@ class PublicationController extends Controller implements HasMiddleware
         ]);
     }
 
-    public function edit(Publication $publication): View
+    public function edit(Request $request, Publication $publication): View
     {
+        abort_if($request->user()?->cannot('update', $publication), 403, 'Bukan karya milik Anda.');
+
         return view('publications.edit', [
             'publication' => $publication->load('topics'),
             'categories' => PublicationCategory::cases(),
@@ -98,6 +101,13 @@ class PublicationController extends Controller implements HasMiddleware
         Publication $publication,
         PublicationService $service,
     ): RedirectResponse {
+        $category = $request->string('category')->toString();
+        abort_if(
+            $request->user()?->cannot('update', [$publication, $category]),
+            403,
+            'Anda tidak memiliki izin mengubah karya ini.'
+        );
+
         $service->update($publication, $request->validated());
 
         return redirect()
@@ -105,8 +115,10 @@ class PublicationController extends Controller implements HasMiddleware
             ->with('status', 'Publikasi berhasil diperbarui.');
     }
 
-    public function destroy(Publication $publication, PublicationService $service): RedirectResponse
+    public function destroy(Request $request, Publication $publication, PublicationService $service): RedirectResponse
     {
+        abort_if($request->user()?->cannot('delete', $publication), 403, 'Bukan karya milik Anda.');
+
         $service->delete($publication);
 
         return redirect()

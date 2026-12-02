@@ -11,6 +11,9 @@
             @auth
                 <x-nav-item :href="route('events.index')" :active="request()->routeIs('events.*')">Agenda</x-nav-item>
                 <x-nav-item :href="route('dashboard')" :active="request()->routeIs('dashboard')">Dashboard</x-nav-item>
+                @can('access-admin')
+                    <x-nav-item :href="route('admin.analytics')" :active="request()->routeIs('admin.analytics')">Analitik</x-nav-item>
+                @endcan
                 <x-nav-item :href="route('profile.show')" :active="request()->routeIs('profile.*')">Profil</x-nav-item>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

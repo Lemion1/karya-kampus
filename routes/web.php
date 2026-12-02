@@ -1,15 +1,18 @@
 <?php
 
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\FallbackController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PointTransferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicationController;
 use App\Http\Controllers\PublishPublicationController;
 use App\Http\Controllers\StudyEventController;
+use App\Models\Publication;
 use Illuminate\Support\Facades\Route;
 
 Route::metadata([
@@ -84,19 +87,32 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/publications/trash', [PublicationController::class, 'trash'])->name('publications.trash');
     Route::post('/publications/{id}/restore', [PublicationController::class, 'restore'])->name('publications.restore');
     Route::delete('/publications/{id}/force-delete', [PublicationController::class, 'forceDestroy'])->name('publications.force-destroy');
+    Route::get('/publications/create', [PublicationController::class, 'create'])
+        ->can('create', Publication::class)
+        ->name('publications.create');
 });
 
-Route::resource('publications', PublicationController::class);
+Route::resource('publications', PublicationController::class)->except(['create']);
 Route::post('/publications/{publication}/publish', PublishPublicationController::class)
-    ->middleware('auth')
+    ->middleware(['auth', 'can:update,publication'])
     ->name('publications.publish');
+Route::post('/publications/{publication}/appreciate', [PointTransferController::class, 'store'])
+    ->middleware('auth')
+    ->name('publications.appreciate');
 
 Route::get('/documents/{publication}/download', DocumentDownloadController::class)
     ->middleware('signed')
     ->name('documents.download');
+Route::get('/documents/{publication}/exclusive', DocumentDownloadController::class)
+    ->middleware(['auth', 'verified.member'])
+    ->name('documents.exclusive');
 Route::get('/documents/{publication}/preview', [DocumentDownloadController::class, 'preview'])
     ->middleware('signed')
     ->name('documents.preview');
+
+Route::get('/admin/analytics', [AnalyticsController::class, 'index'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('admin.analytics');
 
 Route::resource('events', StudyEventController::class);
 

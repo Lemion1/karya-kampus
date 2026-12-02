@@ -33,13 +33,17 @@ class StudyEventController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
+        abort_if($request->user()?->cannot('create', StudyEvent::class), 403, 'Hanya dosen atau admin yang dapat membuat agenda resmi kampus.');
+
         return view('events.create');
     }
 
     public function store(StoreStudyEventRequest $request): RedirectResponse
     {
+        abort_if($request->user()?->cannot('create', StudyEvent::class), 403, 'Hanya dosen atau admin yang dapat membuat agenda resmi kampus.');
+
         /** @var \App\Models\User $user */
         $user = $request->user();
         $validated = $request->validated();
@@ -72,8 +76,10 @@ class StudyEventController extends Controller
         ]);
     }
 
-    public function edit(StudyEvent $event): View
+    public function edit(Request $request, StudyEvent $event): View
     {
+        abort_if($request->user()?->cannot('update', $event), 403, 'Anda tidak memiliki izin mengubah agenda ini.');
+
         return view('events.edit', [
             'event' => $event,
         ]);
@@ -81,6 +87,8 @@ class StudyEventController extends Controller
 
     public function update(UpdateStudyEventRequest $request, StudyEvent $event): RedirectResponse
     {
+        abort_if($request->user()?->cannot('update', $event), 403, 'Anda tidak memiliki izin mengubah agenda ini.');
+
         $validated = $request->validated();
         $posterPath = $event->poster_path;
 
@@ -105,8 +113,10 @@ class StudyEventController extends Controller
             ->with('status', 'Agenda kampus berhasil diperbarui.');
     }
 
-    public function destroy(StudyEvent $event): RedirectResponse
+    public function destroy(Request $request, StudyEvent $event): RedirectResponse
     {
+        abort_if($request->user()?->cannot('delete', $event), 403, 'Anda tidak memiliki izin menghapus agenda ini.');
+
         if ($event->poster_path) {
             Storage::disk('public')->delete($event->poster_path);
         }

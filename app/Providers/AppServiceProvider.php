@@ -2,12 +2,15 @@
 
 namespace App\Providers;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Support\ReadingTime;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -30,6 +33,24 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureRouting();
         $this->configureBlade();
+        $this->configureAuthorization();
+    }
+
+    /**
+     * Configure application Gates for RBAC and account status checks.
+     */
+    protected function configureAuthorization(): void
+    {
+        Gate::before(fn (User $user): ?bool => $user->role === UserRole::Admin ? true : null);
+
+        Gate::define('access-admin', fn (User $user): Response => $user->role === UserRole::Admin
+            ? Response::allow()
+            : Response::deny('Hanya administrator kampus yang diizinkan.'));
+
+        Gate::define('active-account', fn (User $user): Response => Gate::allowIf(
+            $user->active,
+            'Akun Anda sedang dinonaktifkan oleh administrator.'
+        ));
     }
 
     /**

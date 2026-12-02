@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\EnsureUserIsOwnerOrAdmin;
+use App\Http\Middleware\EnsureUserVerifiedMember;
+use App\Http\Middleware\LogRequestDuration;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +25,29 @@ return Application::configure(basePath: dirname(__DIR__))
             'password_confirmation',
         ]);
         $middleware->convertEmptyStringsToNull();
+
+        $middleware->alias([
+            'verified.member' => EnsureUserVerifiedMember::class,
+            'role' => EnsureUserHasRole::class,
+            'owner.or.admin' => EnsureUserIsOwnerOrAdmin::class,
+        ]);
+
+        $middleware->priority([
+            \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
+            \Illuminate\Cookie\Middleware\EncryptCookies::class,
+            \Illuminate\Session\Middleware\StartSession::class,
+            \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+            \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            EnsureUserHasRole::class,
+            EnsureUserVerifiedMember::class,
+            EnsureUserIsOwnerOrAdmin::class,
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \Illuminate\Auth\Middleware\Authorize::class,
+        ]);
+
+        $middleware->web(append: [
+            LogRequestDuration::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
