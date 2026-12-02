@@ -37,6 +37,26 @@
         @endforeach
     </div>
 
+    @if (isset($faculties) && $faculties->isNotEmpty())
+        <section class="mt-8">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Direktori Fakultas {{ config('campus.name') }} ({{ $faculties->count() }} Fakultas)
+            </h2>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                @foreach ($faculties as $faculty)
+                    <div class="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+                        <div class="flex items-center justify-between gap-2">
+                            <x-badge color="emerald">{{ $faculty->code }}</x-badge>
+                            <span class="text-[11px] font-medium text-slate-400 tabular-nums dark:text-slate-500">{{ $faculty->study_programs_count }} Prodi</span>
+                        </div>
+                        <p class="mt-2 line-clamp-2 text-xs font-semibold text-slate-900 dark:text-white">{{ $faculty->name }}</p>
+                        <p class="mt-1 text-[11px] text-slate-500 tabular-nums dark:text-slate-400">{{ $faculty->publications_count }} karya</p>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     <div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @each('partials.publication-card', $publications, 'publication', 'partials.empty-publications')
     </div>

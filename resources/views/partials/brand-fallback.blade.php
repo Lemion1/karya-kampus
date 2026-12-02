@@ -5,4 +5,7 @@
         </svg>
     </span>
     <span>KaryaKampus</span>
+    <span class="hidden rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 sm:inline-block dark:bg-emerald-950/60 dark:text-emerald-300">
+        {{ config('campus.short_name', 'UNRI') }}
+    </span>
 </a>

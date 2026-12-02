@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\PublicationCategory;
 use App\Enums\UserRole;
+use App\Models\Faculty;
 use App\Models\Publication;
 use App\Models\Topic;
 use App\Models\User;
@@ -22,6 +23,10 @@ class ExploreController extends Controller
             'publications' => $publications,
             'categories' => PublicationCategory::cases(),
             'topics' => Topic::query()->orderBy('name')->get(),
+            'faculties' => Faculty::query()
+                ->withCount(['studyPrograms', 'publications'])
+                ->orderBy('name')
+                ->get(),
         ]);
     }
 

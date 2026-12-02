@@ -54,7 +54,9 @@
 
                     <div>
                         <dt class="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Program Studi</dt>
-                        <dd class="mt-1.5 text-sm text-slate-900 dark:text-slate-200">{{ $profile->prodi ?? '-' }}</dd>
+                        <dd class="mt-1.5 text-sm text-slate-900 dark:text-slate-200">
+                            {{ $profile->studyProgram ? $profile->studyProgram->degree.' '.$profile->studyProgram->name : ($profile->prodi ?? '-') }}
+                        </dd>
                     </div>
 
                     <div>

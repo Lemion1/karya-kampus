@@ -36,6 +36,14 @@ class Faculty extends Model
     }
 
     /**
+     * @return HasMany<StudyProgram, $this>
+     */
+    public function studyPrograms(): HasMany
+    {
+        return $this->hasMany(StudyProgram::class);
+    }
+
+    /**
      * @return HasManyThrough<Publication, User, $this>
      */
     public function publications(): HasManyThrough

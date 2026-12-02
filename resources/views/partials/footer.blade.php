@@ -4,7 +4,13 @@
             <div class="lg:col-span-2">
                 @includeFirst(['partials.brand-custom', 'partials.brand-fallback'])
                 <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-                    Repositori akademik terstruktur untuk berbagi catatan kuliah, modul praktikum, ringkasan jurnal, karya mahasiswa, dan agenda ilmiah kampus.
+                    {{ config('campus.tagline', 'Repositori akademik terstruktur Universitas Riau.') }}
+                </p>
+                <p class="mt-2 max-w-md text-xs text-slate-400 dark:text-slate-500">
+                    {{ config('campus.address') }} •
+                    <a href="{{ config('campus.website') }}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 hover:underline dark:text-emerald-400">
+                        {{ config('campus.short_name') }}
+                    </a>
                 </p>
                 <div class="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-medium">
                     @production

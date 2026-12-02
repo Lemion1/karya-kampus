@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $user_id
+ * @property int|null $study_program_id
  * @property string|null $prodi
  * @property int|null $angkatan
  * @property string|null $bio
@@ -26,6 +27,7 @@ class Profile extends Model
     /** @var list<string> */
     protected $fillable = [
         'user_id',
+        'study_program_id',
         'prodi',
         'angkatan',
         'bio',
@@ -48,5 +50,13 @@ class Profile extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<StudyProgram, $this>
+     */
+    public function studyProgram(): BelongsTo
+    {
+        return $this->belongsTo(StudyProgram::class);
     }
 }

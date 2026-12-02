@@ -3,11 +3,23 @@
 @section('content')
     <div class="mx-auto max-w-4xl space-y-6">
         <x-card padding="p-8 sm:p-10">
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Tentang Platform</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                {{ config('campus.name') }} ({{ config('campus.short_name') }})
+            </span>
             <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Tentang KaryaKampus</h1>
             <p class="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-300">
-                KaryaKampus adalah portal repositori akademik kampus untuk berbagi catatan kuliah, modul praktikum, ringkasan jurnal, karya mahasiswa, serta agenda seminar dan lomba ilmiah dalam satu ekosistem yang terstruktur.
+                {{ config('campus.tagline') }}. Platform ini menghubungkan mahasiswa dan dosen lintas 10 fakultas di {{ config('campus.name') }} untuk berbagi catatan kuliah, modul praktikum, ringkasan jurnal, karya mahasiswa, serta agenda seminar dan lomba ilmiah.
             </p>
+
+            <div class="mt-6 rounded-xl border border-slate-200/80 bg-slate-50 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-300">
+                <p class="font-semibold text-slate-900 dark:text-white">Lokasi &amp; Area Kampus {{ config('campus.short_name') }}</p>
+                <p class="mt-1">{{ config('campus.address') }}</p>
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                    @foreach (config('campus.campuses', []) as $campus)
+                        <x-badge color="slate">{{ $campus }}</x-badge>
+                    @endforeach
+                </div>
+            </div>
 
             <div class="mt-8 grid gap-5 sm:grid-cols-2">
                 <div class="rounded-xl border border-slate-200/80 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-800/50">

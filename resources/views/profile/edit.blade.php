@@ -33,25 +33,50 @@
                 @enderror
             </div>
 
-            <div>
-                <label for="faculty_id" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Fakultas</label>
-                <select id="faculty_id" name="faculty_id"
-                    class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
-                    <option value="">-- Pilih Fakultas --</option>
-                    @foreach ($faculties as $faculty)
-                        <option value="{{ $faculty->id }}" @selected(old('faculty_id', $user->faculty_id) == $faculty->id)>
-                            {{ $faculty->name }} ({{ $faculty->code }})
-                        </option>
-                    @endforeach
-                </select>
-                @error('faculty_id')
-                    <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
-                @enderror
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="faculty_id" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Fakultas ({{ config('campus.short_name') }})</label>
+                    <select id="faculty_id" name="faculty_id"
+                        class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                        <option value="">-- Pilih Fakultas --</option>
+                        @foreach ($faculties as $faculty)
+                            <option value="{{ $faculty->id }}" @selected(old('faculty_id', $user->faculty_id) == $faculty->id)>
+                                {{ $faculty->code }} — {{ $faculty->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('faculty_id')
+                        <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="study_program_id" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Program Studi / Jurusan</label>
+                    <select id="study_program_id" name="study_program_id"
+                        class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                        <option value="">-- Pilih Program Studi --</option>
+                        @foreach ($faculties as $faculty)
+                            @if ($faculty->studyPrograms->isNotEmpty())
+                                <optgroup label="{{ $faculty->code }} — {{ $faculty->name }}" data-faculty-id="{{ $faculty->id }}">
+                                    @foreach ($faculty->studyPrograms as $program)
+                                        <option value="{{ $program->id }}" data-faculty-id="{{ $faculty->id }}"
+                                            @selected(old('study_program_id', $profile->study_program_id) == $program->id)>
+                                            {{ $program->degree }} {{ $program->name }}
+                                        </option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
+                        @endforeach
+                    </select>
+                    @error('study_program_id')
+                        <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="prodi" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Program Studi</label>
+                    <label for="prodi" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Prodi (Opsional jika tidak ada di daftar)</label>
                     <input id="prodi" type="text" name="prodi" value="{{ old('prodi', $profile->prodi) }}"
                         class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                     @error('prodi')
@@ -107,3 +132,32 @@
         </form>
     </x-card>
 @endsection
+
+@push('scripts')
+    <script>
+        (() => {
+            const facultySelect = document.getElementById('faculty_id');
+            const programSelect = document.getElementById('study_program_id');
+            if (!facultySelect || !programSelect) return;
+
+            const filterPrograms = () => {
+                const selectedFaculty = facultySelect.value;
+                programSelect.querySelectorAll('optgroup').forEach((group) => {
+                    const match = !selectedFaculty || group.dataset.facultyId === selectedFaculty;
+                    group.hidden = !match;
+                    group.disabled = !match;
+                });
+            };
+
+            facultySelect.addEventListener('change', () => {
+                filterPrograms();
+                const currentOption = programSelect.selectedOptions[0];
+                if (currentOption && currentOption.dataset.facultyId && facultySelect.value && currentOption.dataset.facultyId !== facultySelect.value) {
+                    programSelect.value = '';
+                }
+            });
+
+            filterPrograms();
+        })();
+    </script>
+@endpush
