@@ -80,6 +80,12 @@ Route::metadata([
 Route::redirect('/home', '/dashboard');
 Route::permanentRedirect('/modul', '/publications');
 
+Route::middleware('auth')->group(function (): void {
+    Route::get('/publications/trash', [PublicationController::class, 'trash'])->name('publications.trash');
+    Route::post('/publications/{id}/restore', [PublicationController::class, 'restore'])->name('publications.restore');
+    Route::delete('/publications/{id}/force-delete', [PublicationController::class, 'forceDestroy'])->name('publications.force-destroy');
+});
+
 Route::resource('publications', PublicationController::class);
 Route::post('/publications/{publication}/publish', PublishPublicationController::class)
     ->middleware('auth')
@@ -88,6 +94,9 @@ Route::post('/publications/{publication}/publish', PublishPublicationController:
 Route::get('/documents/{publication}/download', DocumentDownloadController::class)
     ->middleware('signed')
     ->name('documents.download');
+Route::get('/documents/{publication}/preview', [DocumentDownloadController::class, 'preview'])
+    ->middleware('signed')
+    ->name('documents.preview');
 
 Route::resource('events', StudyEventController::class);
 

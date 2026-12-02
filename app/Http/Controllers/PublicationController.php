@@ -2,7 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CreatePublicationAction;
+use App\Enums\PublicationCategory;
+use App\Enums\PublicationStatus;
+use App\Http\Requests\StorePublicationRequest;
+use App\Http\Requests\UpdatePublicationRequest;
 use App\Models\Publication;
+use App\Models\Topic;
+use App\Services\PublicationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -28,6 +35,13 @@ class PublicationController extends Controller implements HasMiddleware
                 $q = $request->string('q')->trim()->toString();
                 $query->where('title', 'like', "%{$q}%");
             })
+            ->when($request->filled('category'), function ($query) use ($request): void {
+                $query->where('category', $request->string('category')->toString());
+            })
+            ->when($request->filled('topic'), function ($query) use ($request): void {
+                $slug = $request->string('topic')->toString();
+                $query->whereHas('topics', fn ($q) => $q->where('slug', $slug));
+            })
             ->with(['user', 'topics'])
             ->latest('published_at')
             ->paginate(10)
@@ -35,17 +49,29 @@ class PublicationController extends Controller implements HasMiddleware
 
         return view('publications.index', [
             'publications' => $publications,
+            'topics' => Topic::query()->orderBy('name')->get(),
         ]);
     }
 
     public function create(): View
     {
-        return view('publications.create');
+        return view('publications.create', [
+            'categories' => PublicationCategory::cases(),
+            'statuses' => PublicationStatus::cases(),
+            'topics' => Topic::query()->orderBy('name')->get(),
+        ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StorePublicationRequest $request, CreatePublicationAction $action): RedirectResponse
     {
-        return redirect()->route('publications.index');
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+
+        $publication = $action($request->validated(), $user);
+
+        return redirect()
+            ->route('publications.show', $publication)
+            ->with('status', 'Publikasi berhasil disimpan.');
     }
 
     public function show(Publication $publication): View
@@ -60,19 +86,64 @@ class PublicationController extends Controller implements HasMiddleware
     public function edit(Publication $publication): View
     {
         return view('publications.edit', [
-            'publication' => $publication,
+            'publication' => $publication->load('topics'),
+            'categories' => PublicationCategory::cases(),
+            'statuses' => PublicationStatus::cases(),
+            'topics' => Topic::query()->orderBy('name')->get(),
         ]);
     }
 
-    public function update(Request $request, Publication $publication): RedirectResponse
-    {
-        return redirect()->route('publications.show', $publication);
+    public function update(
+        UpdatePublicationRequest $request,
+        Publication $publication,
+        PublicationService $service,
+    ): RedirectResponse {
+        $service->update($publication, $request->validated());
+
+        return redirect()
+            ->route('publications.show', $publication->fresh())
+            ->with('status', 'Publikasi berhasil diperbarui.');
     }
 
-    public function destroy(Publication $publication): RedirectResponse
+    public function destroy(Publication $publication, PublicationService $service): RedirectResponse
     {
-        $publication->delete();
+        $service->delete($publication);
 
-        return redirect()->route('publications.index')->with('status', 'Publikasi dipindahkan ke arsip.');
+        return redirect()
+            ->route('publications.index')
+            ->with('status', 'Publikasi dipindahkan ke tempat sampah.');
+    }
+
+    public function trash(Request $request): View
+    {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+
+        $trashed = Publication::onlyTrashed()
+            ->where('user_id', $user->id)
+            ->latest('deleted_at')
+            ->paginate(10);
+
+        return view('publications.trash', [
+            'publications' => $trashed,
+        ]);
+    }
+
+    public function restore(int $id, PublicationService $service): RedirectResponse
+    {
+        $publication = $service->restore($id);
+
+        return redirect()
+            ->route('publications.show', $publication)
+            ->with('status', 'Publikasi berhasil dipulihkan.');
+    }
+
+    public function forceDestroy(int $id, PublicationService $service): RedirectResponse
+    {
+        $service->forceDelete($id);
+
+        return redirect()
+            ->route('publications.trash')
+            ->with('status', 'Publikasi dihapus permanen beserta file lampirannya.');
     }
 }

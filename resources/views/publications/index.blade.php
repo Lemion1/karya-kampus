@@ -4,9 +4,14 @@
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 class="text-2xl font-bold text-slate-900">Repositori Publikasi &amp; Modul</h1>
         @auth
-            <a href="{{ route('publications.create') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
-                + Unggah Karya
-            </a>
+            <div class="flex gap-2">
+                <a href="{{ route('publications.trash') }}" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                    Tempat Sampah
+                </a>
+                <a href="{{ route('publications.create') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+                    + Unggah Karya
+                </a>
+            </div>
         @endauth
     </div>
 
