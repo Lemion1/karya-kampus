@@ -11,6 +11,7 @@ use App\Models\StudyEvent;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class UnriContentSeeder extends Seeder
@@ -773,7 +774,21 @@ MD,
         $publications = collect();
         foreach ($items as $item) {
             $author = $usersByEmail->get($item['email']) ?? $usersByEmail->first();
+            $author->loadMissing('faculty');
             $slug = Str::slug($item['title']);
+
+            $documentPath = null;
+            if (in_array($item['category'], [PublicationCategory::ModulPraktikum, PublicationCategory::JurnalRingkas], true)) {
+                $documentPath = "documents/{$slug}.pdf";
+                $summary = Str::limit(trim(strip_tags(Str::markdown($item['body']))), 180);
+                $pdfBytes = $this->buildMinimalPdf(
+                    $item['title'],
+                    $author->name,
+                    $author->faculty?->name ?? 'Universitas Riau',
+                    $summary
+                );
+                Storage::disk('local')->put($documentPath, $pdfBytes);
+            }
 
             $publication = Publication::query()->updateOrCreate(
                 ['slug' => $slug],
@@ -783,6 +798,7 @@ MD,
                     'body' => $item['body'],
                     'category' => $item['category'],
                     'status' => PublicationStatus::Published,
+                    'document_path' => $documentPath,
                     'views_count' => $item['views'],
                     'published_at' => now()->subDays($item['days_ago']),
                 ]
@@ -1010,5 +1026,61 @@ MD,
                 'created_at' => now()->subMinutes(30 - $i),
             ]);
         }
+    }
+
+    /**
+     * Build a valid lightweight PDF 1.4 document in pure PHP without external libraries.
+     */
+    protected function buildMinimalPdf(string $title, string $author, string $faculty, string $summary): string
+    {
+        $escape = static fn (string $text): string => str_replace(
+            ['\\', '(', ')'],
+            ['\\\\', '\\(', '\\)'],
+            (string) preg_replace('/[^\x20-\x7E]/', ' ', $text)
+        );
+
+        $lines = [
+            'BT',
+            '/F1 14 Tf',
+            '50 760 Td',
+            '('.$escape('KaryaKampus - Universitas Riau (UNRI)').') Tj',
+            '/F1 12 Tf',
+            '0 -28 Td',
+            '('.$escape(Str::limit($title, 78)).') Tj',
+            '/F1 10 Tf',
+            '0 -22 Td',
+            '('.$escape('Penulis: '.$author.' | '.$faculty).') Tj',
+            '0 -24 Td',
+            '('.$escape(Str::limit($summary, 88)).') Tj',
+            'ET',
+        ];
+
+        $stream = implode("\n", $lines);
+        $objects = [
+            "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+            "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+            "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
+            "4 0 obj\n<< /Length ".strlen($stream)." >>\nstream\n{$stream}\nendstream\nendobj\n",
+            "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+        ];
+
+        $pdf = "%PDF-1.4\n";
+        $offsets = [0];
+        foreach ($objects as $object) {
+            $offsets[] = strlen($pdf);
+            $pdf .= $object;
+        }
+
+        $xrefOffset = strlen($pdf);
+        $pdf .= "xref\n0 ".(count($objects) + 1)."\n";
+        $pdf .= "0000000000 65535 f \n";
+        for ($i = 1; $i <= count($objects); $i++) {
+            $pdf .= sprintf("%010d 00000 n \n", $offsets[$i]);
+        }
+
+        $pdf .= "trailer\n<< /Size ".(count($objects) + 1)." /Root 1 0 R >>\n";
+        $pdf .= "startxref\n{$xrefOffset}\n%%EOF\n";
+
+        return $pdf;
     }
 }

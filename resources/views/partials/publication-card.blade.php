@@ -46,9 +46,9 @@
         <div class="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 text-xs dark:border-slate-800">
             <div class="flex items-center gap-2 min-w-0">
                 <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                    {{ mb_strtoupper(mb_substr($publication->user->name, 0, 2)) }}
+                    {{ mb_strtoupper(mb_substr($publication->user?->name ?? 'KK', 0, 2)) }}
                 </span>
-                <span class="truncate font-medium text-slate-700 dark:text-slate-300">{{ $publication->user->name }}</span>
+                <span class="truncate font-medium text-slate-700 dark:text-slate-300">{{ $publication->user?->name ?? 'Civitas UNRI' }}</span>
             </div>
             <time class="shrink-0 text-[11px] text-slate-400 tabular-nums dark:text-slate-500">
                 @datetime($publication->published_at)

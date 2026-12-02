@@ -53,14 +53,14 @@
             <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6 dark:border-slate-800">
                 <div class="flex items-center gap-3">
                     <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                        {{ mb_strtoupper(mb_substr($publication->user->name, 0, 2)) }}
+                        {{ mb_strtoupper(mb_substr($publication->user?->name ?? 'KK', 0, 2)) }}
                     </span>
                     <div>
                         <a href="{{ route('contributors.by-id', $publication->user_id) }}" class="text-sm font-semibold text-slate-900 hover:text-emerald-600 dark:text-white dark:hover:text-emerald-400">
-                            {{ $publication->user->name }}
+                            {{ $publication->user?->name ?? 'Civitas UNRI' }}
                         </a>
                         <p class="text-xs text-slate-500 dark:text-slate-400">
-                            {{ $publication->user->faculty?->name ?? $publication->user->role->label() }}
+                            {{ $publication->user?->faculty?->name ?? $publication->user?->role?->label() ?? 'Universitas Riau' }}
                             @if ($publication->published_at)
                                 • Terbit @datetime($publication->published_at)
                             @endif
@@ -208,11 +208,11 @@
                     <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/50" data-comment-id="{{ $comment->id }}">
                         <div class="flex items-start gap-3">
                             <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                                {{ mb_strtoupper(mb_substr($comment->user->name, 0, 2)) }}
+                                {{ mb_strtoupper(mb_substr($comment->user?->name ?? 'KK', 0, 2)) }}
                             </span>
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <p class="text-xs font-semibold text-slate-900 dark:text-white">{{ $comment->user->name }}</p>
+                                    <p class="text-xs font-semibold text-slate-900 dark:text-white">{{ $comment->user?->name ?? 'Civitas UNRI' }}</p>
                                     <span class="text-[11px] text-slate-400 dark:text-slate-500">{{ $comment->created_at?->diffForHumans() }}</span>
                                 </div>
                                 <p class="mt-1 text-sm text-slate-700 dark:text-slate-300">{{ $comment->body }}</p>

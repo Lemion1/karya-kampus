@@ -99,7 +99,7 @@
                     </h2>
 
                     <div class="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                        <span class="truncate font-medium text-slate-700 dark:text-slate-300">{{ $publication->user->name }}</span>
+                        <span class="truncate font-medium text-slate-700 dark:text-slate-300">{{ $publication->user?->name ?? 'Civitas UNRI' }}</span>
                         <span class="shrink-0 tabular-nums">@datetime($publication->published_at)</span>
                     </div>
                 </article>

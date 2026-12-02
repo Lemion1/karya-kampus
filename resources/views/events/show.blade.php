@@ -12,7 +12,7 @@
             </div>
 
             <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{{ $event->title }}</h1>
-            <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Penyelenggara: {{ $event->user->name }}</p>
+            <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Penyelenggara: {{ $event->user?->name ?? 'Civitas UNRI' }}</p>
 
             @if ($event->poster_path)
                 <img src="{{ Storage::disk('public')->url($event->poster_path) }}" alt="{{ $event->title }}"
@@ -67,11 +67,11 @@
                 @forelse ($event->comments as $comment)
                     <div class="flex items-start gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/50">
                         <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                            {{ mb_strtoupper(mb_substr($comment->user->name, 0, 2)) }}
+                            {{ mb_strtoupper(mb_substr($comment->user?->name ?? 'KK', 0, 2)) }}
                         </span>
                         <div>
                             <div class="flex items-center gap-2">
-                                <p class="text-xs font-semibold text-slate-900 dark:text-white">{{ $comment->user->name }}</p>
+                                <p class="text-xs font-semibold text-slate-900 dark:text-white">{{ $comment->user?->name ?? 'Civitas UNRI' }}</p>
                                 <span class="text-[11px] text-slate-400 dark:text-slate-500">{{ $comment->created_at?->diffForHumans() }}</span>
                             </div>
                             <p class="mt-1 text-sm text-slate-700 dark:text-slate-300">{{ $comment->body }}</p>
