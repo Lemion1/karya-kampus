@@ -49,6 +49,22 @@
 
 ---
 
+## Tangkapan Layar Aplikasi
+
+| Halaman Utama (Beranda) | Repositori Publikasi & Filter Fakultas |
+| :---: | :---: |
+| ![Beranda KaryaKampus](docs/screenshots/home.png) | ![Daftar Publikasi KaryaKampus](docs/screenshots/publications.png) |
+
+| Detail Publikasi (Markdown & Lampiran PDF) | Eksplorasi 10 Fakultas UNRI |
+| :---: | :---: |
+| ![Detail Publikasi KaryaKampus](docs/screenshots/publication-detail.png) | ![Jelajah Fakultas UNRI](docs/screenshots/explore.png) |
+
+| Agenda Kampus UNRI | Halaman Login & Akun Demo |
+| :---: | :---: |
+| ![Agenda Kampus UNRI](docs/screenshots/events.png) | ![Login KaryaKampus](docs/screenshots/login.png) |
+
+---
+
 ## Diagram Entity Relationship (ERD)
 
 ```mermaid
