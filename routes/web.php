@@ -11,7 +11,9 @@ use App\Http\Controllers\PointTransferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicationController;
 use App\Http\Controllers\PublishPublicationController;
+use App\Http\Controllers\StreamController;
 use App\Http\Controllers\StudyEventController;
+use App\Http\Controllers\ThemeController;
 use App\Models\Publication;
 use Illuminate\Support\Facades\Route;
 
@@ -79,6 +81,24 @@ Route::metadata([
             ->name('contributors.publications.show');
     });
 });
+
+Route::view('/privacy', 'pages.privacy')
+    ->middleware('cache.headers:public;max_age=30;etag')
+    ->name('privacy');
+
+Route::view('/terms', 'pages.terms')
+    ->middleware('cache.headers:public;max_age=30;etag')
+    ->name('terms');
+
+Route::post('/theme/toggle', [ThemeController::class, 'toggle'])->name('theme.toggle');
+
+Route::get('/export/publications/stream-json', [StreamController::class, 'streamJson'])
+    ->name('export.publications.stream-json');
+Route::get('/stream/activity', [StreamController::class, 'activityStream'])
+    ->middleware('auth')
+    ->name('stream.activity');
+Route::get('/stream/report', [StreamController::class, 'reportStream'])
+    ->name('stream.report');
 
 Route::redirect('/home', '/dashboard');
 Route::permanentRedirect('/modul', '/publications');

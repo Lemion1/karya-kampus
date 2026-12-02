@@ -29,6 +29,13 @@
                     Daftar
                 </a>
             @endguest
+
+            <form method="POST" action="{{ route('theme.toggle') }}">
+                @csrf
+                <button type="submit" title="Ganti Tema" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-100">
+                    {{ request()->cookie('theme') === 'dark' ? '☀️' : '🌙' }}
+                </button>
+            </form>
         </x-nav-menu>
     </div>
 </header>

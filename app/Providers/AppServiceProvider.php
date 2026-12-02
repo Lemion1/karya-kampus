@@ -6,11 +6,13 @@ use App\Enums\UserRole;
 use App\Models\User;
 use App\Support\ReadingTime;
 use Carbon\CarbonImmutable;
-use Illuminate\Auth\Access\Response;
+use Illuminate\Auth\Access\Response as AccessResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -34,6 +36,33 @@ class AppServiceProvider extends ServiceProvider
         $this->configureRouting();
         $this->configureBlade();
         $this->configureAuthorization();
+        $this->configureResponseMacros();
+    }
+
+    /**
+     * Register reusable JSON response macros.
+     */
+    protected function configureResponseMacros(): void
+    {
+        Response::macro('apiSuccess', fn (
+            mixed $data = null,
+            string $message = 'Berhasil',
+            int $status = 200,
+        ): JsonResponse => response()->json([
+            'status' => 'success',
+            'message' => $message,
+            'data' => $data,
+        ], $status));
+
+        Response::macro('apiError', fn (
+            string $message = 'Terjadi kesalahan',
+            int $status = 400,
+            array $errors = [],
+        ): JsonResponse => response()->json([
+            'status' => 'error',
+            'message' => $message,
+            'errors' => $errors,
+        ], $status));
     }
 
     /**
@@ -43,11 +72,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::before(fn (User $user): ?bool => $user->role === UserRole::Admin ? true : null);
 
-        Gate::define('access-admin', fn (User $user): Response => $user->role === UserRole::Admin
-            ? Response::allow()
-            : Response::deny('Hanya administrator kampus yang diizinkan.'));
+        Gate::define('access-admin', fn (User $user): AccessResponse => $user->role === UserRole::Admin
+            ? AccessResponse::allow()
+            : AccessResponse::deny('Hanya administrator kampus yang diizinkan.'));
 
-        Gate::define('active-account', fn (User $user): Response => Gate::allowIf(
+        Gate::define('active-account', fn (User $user): AccessResponse => Gate::allowIf(
             $user->active,
             'Akun Anda sedang dinonaktifkan oleh administrator.'
         ));

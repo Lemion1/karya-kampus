@@ -7,11 +7,14 @@ use App\Enums\PublicationCategory;
 use App\Enums\PublicationStatus;
 use App\Http\Requests\StorePublicationRequest;
 use App\Http\Requests\UpdatePublicationRequest;
+use App\Http\Resources\PublicationResource;
 use App\Models\Publication;
 use App\Models\Topic;
 use App\Services\PublicationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\View\View;
@@ -30,26 +33,45 @@ class PublicationController extends Controller implements HasMiddleware
 
     public function index(Request $request): View
     {
-        $publications = Publication::published()
-            ->when($request->filled('q'), function ($query) use ($request): void {
-                $q = $request->string('q')->trim()->toString();
-                $query->where('title', 'like', "%{$q}%");
+        $request->mergeIfMissing([
+            'per_page' => 10,
+            'published_only' => true,
+        ]);
+
+        $perPage = min(50, max(1, $request->integer('per_page', 10)));
+        $publishedOnly = $request->boolean('published_only', true);
+        $fromDate = $request->date('from');
+        $filters = $request->only(['q', 'category', 'topic', 'from', 'per_page']);
+
+        $query = Publication::query()
+            ->when($publishedOnly, fn ($q) => $q->published())
+            ->when($request->filled('q'), function ($q) use ($request): void {
+                $keyword = $request->string('q')->trim()->toString();
+                $q->where('title', 'like', "%{$keyword}%");
             })
-            ->when($request->filled('category'), function ($query) use ($request): void {
-                $query->where('category', $request->string('category')->toString());
-            })
-            ->when($request->filled('topic'), function ($query) use ($request): void {
-                $slug = $request->string('topic')->toString();
-                $query->whereHas('topics', fn ($q) => $q->where('slug', $slug));
-            })
+            ->when($fromDate !== null, fn ($q) => $q->whereDate('published_at', '>=', $fromDate))
+            ->when($request->has('topic') && $request->filled('topic'), function ($q) use ($request): void {
+                $slug = $request->string('topic')->trim()->toString();
+                $q->whereHas('topics', fn ($topicQuery) => $topicQuery->where('slug', $slug));
+            });
+
+        $request->whenHas('category', function () use ($request, $query): void {
+            $category = $request->enum('category', PublicationCategory::class);
+            if ($category !== null) {
+                $query->where('category', $category);
+            }
+        });
+
+        $publications = $query
             ->with(['user', 'topics'])
             ->latest('published_at')
-            ->paginate(10)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('publications.index', [
             'publications' => $publications,
             'topics' => Topic::query()->orderBy('name')->get(),
+            'filters' => $filters,
         ]);
     }
 
@@ -74,14 +96,40 @@ class PublicationController extends Controller implements HasMiddleware
             ->with('status', 'Publikasi berhasil disimpan.');
     }
 
-    public function show(Publication $publication): View
+    public function show(Request $request, Publication $publication): Response|JsonResponse|PublicationResource
     {
         $publication->increment('views_count');
         $publication->load(['user.faculty', 'topics', 'comments.user']);
 
-        return view('publications.show', [
-            'publication' => $publication,
-        ]);
+        if ($request->wantsMarkdown()) {
+            $markdown = "# {$publication->title}\n\n"
+                ."**Kategori:** {$publication->category->label()}\n"
+                ."**Penulis:** {$publication->user->name}\n\n"
+                .$publication->body;
+
+            return response($markdown, 200)
+                ->withHeaders([
+                    'Content-Type' => 'text/markdown; charset=UTF-8',
+                    'X-Content-Format' => 'markdown',
+                ])
+                ->withoutHeader('X-Powered-By');
+        }
+
+        if ($request->expectsJson()) {
+            return response()->apiSuccess(
+                PublicationResource::make($publication),
+                'Detail publikasi berhasil diambil.'
+            );
+        }
+
+        return response()
+            ->view('publications.show', [
+                'publication' => $publication,
+            ])
+            ->withHeaders([
+                'X-Content-Format' => 'html',
+            ])
+            ->withoutHeader('X-Powered-By');
     }
 
     public function edit(Request $request, Publication $publication): View

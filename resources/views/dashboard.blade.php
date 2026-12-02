@@ -131,6 +131,15 @@
                     <span class="h-2 flex-1 rounded-full {{ $i <= min(3, $publicationsCount) ? 'bg-indigo-600' : 'bg-slate-200' }}"></span>
                 @endfor
             </div>
+
+            <x-card padding="p-4">
+                <x-slot:header>
+                    <h3 class="text-sm font-semibold text-slate-900">Live Aktivitas (SSE)</h3>
+                </x-slot:header>
+                <ul id="sse-activity-feed" class="space-y-1.5 text-xs text-slate-600">
+                    <li class="text-slate-400">Menunggu event streaming...</li>
+                </ul>
+            </x-card>
         </div>
     </div>
 @endsection
@@ -139,6 +148,25 @@
     @once
         <script>
             window.karyaKampusDashboard = {{ Js::from($chartData) }};
+
+            if (typeof EventSource !== 'undefined') {
+                const feed = document.getElementById('sse-activity-feed');
+                const source = new EventSource('{{ route('stream.activity') }}');
+                source.addEventListener('activity', (event) => {
+                    if (!feed) return;
+                    const payload = JSON.parse(event.data);
+                    if (feed.firstElementChild?.classList.contains('text-slate-400')) {
+                        feed.innerHTML = '';
+                    }
+                    const item = document.createElement('li');
+                    item.textContent = `${payload.method} ${payload.path} (${payload.status_code}) • ${payload.duration_ms} ms`;
+                    feed.prepend(item);
+                    while (feed.children.length > 5) {
+                        feed.removeChild(feed.lastElementChild);
+                    }
+                });
+                source.onerror = () => source.close();
+            }
         </script>
     @endonce
 @endpush
