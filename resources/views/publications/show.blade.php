@@ -40,10 +40,7 @@
                     </span>
                 </div>
 
-                {!! \Illuminate\Support\Facades\Blade::render('<x-badge :color="$color">{{ $label }}</x-badge>', [
-                    'color' => $publication->status === \App\Enums\PublicationStatus::Published ? 'emerald' : 'amber',
-                    'label' => $publication->status->label(),
-                ]) !!}
+                {!! $statusBadgeHtml !!}
             </div>
 
             <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">

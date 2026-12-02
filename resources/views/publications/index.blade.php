@@ -89,7 +89,7 @@
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($publications as $publication)
                 @php
-                    $excerpt = \Illuminate\Support\Str::limit(trim(strip_tags(\Illuminate\Support\Str::markdown($publication->body))), 120);
+                    $excerpt = \Illuminate\Support\Str::limit(trim(html_entity_decode(strip_tags(\Illuminate\Support\Str::markdown($publication->body)), ENT_QUOTES | ENT_HTML5, 'UTF-8')), 120);
                 @endphp
                 <article @class([
                     'group flex flex-col overflow-hidden rounded-xl border bg-white shadow-xs transition hover:border-emerald-300 hover:shadow-md dark:bg-slate-900 dark:hover:border-emerald-700/70',

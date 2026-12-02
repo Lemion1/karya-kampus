@@ -5,7 +5,7 @@
         \App\Enums\PublicationCategory::JurnalRingkas => 'from-amber-50/70 to-slate-50 dark:from-amber-950/30 dark:to-slate-900',
         \App\Enums\PublicationCategory::KaryaMahasiswa => 'from-teal-50 to-slate-100 dark:from-teal-950/40 dark:to-slate-900',
     };
-    $excerpt = \Illuminate\Support\Str::limit(trim(strip_tags(\Illuminate\Support\Str::markdown($publication->body))), 105);
+    $excerpt = \Illuminate\Support\Str::limit(trim(html_entity_decode(strip_tags(\Illuminate\Support\Str::markdown($publication->body)), ENT_QUOTES | ENT_HTML5, 'UTF-8')), 105);
 @endphp
 
 <article class="group flex flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs transition hover:border-emerald-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-700/70">

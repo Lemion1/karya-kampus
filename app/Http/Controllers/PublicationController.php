@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\View\View;
 
 class PublicationController extends Controller implements HasMiddleware
@@ -147,10 +148,16 @@ class PublicationController extends Controller implements HasMiddleware
             ->take(3)
             ->get();
 
+        $statusBadgeHtml = Blade::render('<x-badge :color="$color">{{ $label }}</x-badge>', [
+            'color' => $publication->status === PublicationStatus::Published ? 'emerald' : 'amber',
+            'label' => $publication->status->label(),
+        ]);
+
         return response()
             ->view('publications.show', [
                 'publication' => $publication,
                 'relatedPublications' => $relatedPublications,
+                'statusBadgeHtml' => $statusBadgeHtml,
             ])
             ->withHeaders([
                 'X-Content-Format' => 'html',
