@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Enums\PublicationStatus;
+use App\Models\Faculty;
 use App\Models\Publication;
 use App\Models\StudyEvent;
+use App\Models\StudyProgram;
 use Illuminate\Support\Collection;
 
 class AcademicMetricsService
@@ -24,6 +26,24 @@ class AcademicMetricsService
     public function totalViews(): int
     {
         return (int) Publication::published()->sum('views_count');
+    }
+
+    public function totalFaculties(): int
+    {
+        return Faculty::query()->count();
+    }
+
+    public function totalStudyPrograms(): int
+    {
+        return StudyProgram::query()->count();
+    }
+
+    public function topPublished(): ?Publication
+    {
+        return Publication::published()
+            ->with('user')
+            ->orderByDesc('views_count')
+            ->first();
     }
 
     /**

@@ -25,8 +25,11 @@
             <p class="mb-5 text-sm text-slate-500 dark:text-slate-400">@yield('subtitle')</p>
         @endif
 
-        @includeIf('partials.announcements')
-        @includeUnless(auth()->check(), 'partials.guest-banner')
+        @auth
+            @includeIf('partials.announcements')
+        @else
+            @includeIf('partials.guest-banner')
+        @endauth
 
         @session('status')
             <x-alert type="success" class="mb-6">
