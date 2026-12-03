@@ -5,11 +5,15 @@
 @section('content')
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Kegiatan Akademik</span>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-                Agenda Seminar &amp; Lomba Kampus
-            </h1>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <h1 class="font-serif text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+                    Agenda Seminar &amp; Lomba Kampus
+                </h1>
+                <span class="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-600 tabular-nums dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+                    {{ $events->total() }} agenda
+                </span>
+            </div>
+            <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
                 Jadwal seminar ilmiah, workshop praktikum, dan kompetisi mahasiswa terkini.
             </p>
         </div>
@@ -25,7 +29,7 @@
         @endcan
     </div>
 
-    <x-card padding="p-4" class="mt-6">
+    <div class="mt-6 border-y border-slate-200/80 py-3.5 dark:border-slate-800/80">
         <form method="GET" action="{{ route('events.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div class="relative flex-1">
                 <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-slate-400">
@@ -40,7 +44,7 @@
                 Cari
             </button>
         </form>
-    </x-card>
+    </div>
 
     <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @forelse ($events as $event)

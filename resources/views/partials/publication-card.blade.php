@@ -15,10 +15,10 @@
                 class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]">
         @else
             <div class="flex h-full w-full flex-col justify-between bg-gradient-to-br {{ $categoryTint }} p-4">
-                <span class="inline-flex w-fit items-center rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-700 backdrop-blur-xs dark:bg-slate-900/70 dark:text-slate-200">
-                    {{ $publication->category->label() }}
+                <span class="font-mono text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {{ config('campus.short_name', 'UNRI') }} · {{ $publication->views_count }} views
                 </span>
-                <p class="line-clamp-2 text-sm font-bold tracking-tight text-slate-800/90 dark:text-slate-100">
+                <p class="line-clamp-2 font-serif text-base font-semibold leading-snug tracking-tight text-slate-800/95 dark:text-slate-100">
                     {{ $publication->title }}
                 </p>
             </div>

@@ -3,8 +3,7 @@
 @section('content')
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Eksplorasi Akademik</span>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+            <h1 class="font-serif text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
                 @isset($contributor)
                     Karya oleh {{ $contributor->name }}
                 @elseif(isset($archiveLabel))
@@ -13,8 +12,8 @@
                     Jelajah Repositori Kampus
                 @endisset
             </h1>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Temukan catatan kuliah, modul praktikum, dan karya mahasiswa berdasarkan kategori atau kontributor.
+            <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+                Temukan catatan kuliah, modul praktikum, dan karya mahasiswa berdasarkan kategori, fakultas, atau kontributor.
             </p>
         </div>
 
@@ -39,18 +38,21 @@
 
     @if (isset($faculties) && $faculties->isNotEmpty())
         <section class="mt-8">
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Direktori Fakultas {{ config('campus.name') }} ({{ $faculties->count() }} Fakultas)
-            </h2>
-            <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div class="flex items-baseline justify-between border-b border-slate-200/80 pb-2.5 dark:border-slate-800/80">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Direktori Fakultas {{ config('campus.name') }}
+                </h2>
+                <span class="font-mono text-[11px] text-slate-400 tabular-nums dark:text-slate-500">{{ $faculties->count() }} Fakultas</span>
+            </div>
+            <div class="grid gap-x-5 gap-y-1 sm:grid-cols-2 lg:grid-cols-5">
                 @foreach ($faculties as $faculty)
                     <a href="{{ route('faculties.show', $faculty) }}"
-                        class="group block rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-2xs transition hover:border-emerald-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-700/70">
+                        class="group block border-t-2 border-transparent pt-3.5 pb-4 transition hover:border-emerald-500">
                         <div class="flex items-center justify-between gap-2">
-                            <x-badge color="emerald">{{ $faculty->code }}</x-badge>
-                            <span class="text-[11px] font-medium text-slate-400 tabular-nums dark:text-slate-500">{{ $faculty->study_programs_count }} Prodi</span>
+                            <span class="font-mono text-xs font-bold tracking-wide text-emerald-600 dark:text-emerald-400">{{ $faculty->code }}</span>
+                            <span class="font-mono text-[11px] text-slate-400 tabular-nums dark:text-slate-500">{{ $faculty->study_programs_count }} Prodi</span>
                         </div>
-                        <p class="mt-2 line-clamp-2 text-xs font-semibold text-slate-900 transition group-hover:text-emerald-600 dark:text-white dark:group-hover:text-emerald-400">{{ $faculty->name }}</p>
+                        <p class="mt-1.5 line-clamp-2 text-xs font-semibold leading-snug text-slate-900 transition group-hover:text-emerald-600 dark:text-slate-100 dark:group-hover:text-emerald-400">{{ $faculty->name }}</p>
                         <p class="mt-1 text-[11px] text-slate-500 tabular-nums dark:text-slate-400">{{ $faculty->publications_count }} karya</p>
                     </a>
                 @endforeach

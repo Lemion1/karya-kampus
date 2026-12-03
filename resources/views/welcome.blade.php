@@ -32,9 +32,9 @@
                     Repositori Akademik Terstruktur
                 </span>
 
-                <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.12] dark:text-white">
+                <h1 class="mt-4 font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-[3.1rem] sm:leading-[1.08] dark:text-white">
                     Arsip Pengetahuan Kampus dalam
-                    <span class="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent dark:from-emerald-400 dark:to-teal-300">Satu Portal</span>
+                    <span class="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text italic text-transparent dark:from-emerald-400 dark:to-teal-300">Satu Portal</span>
                 </h1>
                 <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
                     Temukan catatan kuliah terkurasi, modul praktikum, ringkasan jurnal, serta agenda seminar dan lomba ilmiah dari seluruh fakultas.

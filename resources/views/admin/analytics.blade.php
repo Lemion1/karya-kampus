@@ -43,7 +43,7 @@
                 </svg>
             </span>
             <div>
-                <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Views (Reduce)</p>
+                <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Pembacaan</p>
                 <p class="mt-1 text-2xl font-bold text-emerald-600 tabular-nums dark:text-emerald-400">{{ number_format($collectionMetrics['total_views_via_reduce']) }}</p>
             </div>
         </x-card>
@@ -65,7 +65,7 @@
                 </svg>
             </span>
             <div>
-                <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Diproses via lazyById</p>
+                <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Karya Terindeks</p>
                 <p class="mt-1 text-2xl font-bold text-slate-900 tabular-nums dark:text-white">{{ $collectionMetrics['lazy_processed'] }}</p>
             </div>
         </x-card>
@@ -90,7 +90,7 @@
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
         <x-card class="dark:bg-slate-900/75 dark:backdrop-blur-md">
             <x-slot:header>
-                <h2 class="text-base font-semibold text-slate-900 dark:text-white">Distribusi Karya per Kategori (Chart.js)</h2>
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white">Distribusi Karya per Kategori</h2>
             </x-slot:header>
             <div class="h-64">
                 <canvas id="categoryChart"></canvas>
@@ -99,7 +99,7 @@
 
         <x-card class="dark:bg-slate-900/75 dark:backdrop-blur-md">
             <x-slot:header>
-                <h2 class="text-base font-semibold text-slate-900 dark:text-white">Distribusi Karya per Fakultas (Chart.js)</h2>
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white">Distribusi Karya per Fakultas</h2>
             </x-slot:header>
             <div class="h-64">
                 <canvas id="facultyChart"></canvas>
@@ -111,7 +111,7 @@
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
         <x-card padding="p-0" class="dark:bg-slate-900/75 dark:backdrop-blur-md">
             <x-slot:header>
-                <h2 class="text-base font-semibold text-slate-900 dark:text-white">Statistik Kategori (Raw SQL)</h2>
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white">Statistik per Kategori</h2>
             </x-slot:header>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
@@ -143,7 +143,7 @@
 
         <x-card padding="p-0" class="dark:bg-slate-900/75 dark:backdrop-blur-md">
             <x-slot:header>
-                <h2 class="text-base font-semibold text-slate-900 dark:text-white">Peringkat Fakultas (Query Builder Join + Having)</h2>
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white">Peringkat Fakultas</h2>
             </x-slot:header>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">

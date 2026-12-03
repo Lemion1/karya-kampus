@@ -12,17 +12,6 @@
                         {{ config('campus.short_name') }}
                     </a>
                 </p>
-                <div class="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-medium">
-                    @production
-                        <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Production</span>
-                    @endproduction
-                    @env('local')
-                        <span class="rounded-md bg-amber-50 px-2 py-0.5 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Local Dev</span>
-                    @endenv
-                    @disk('local')
-                        <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Disk: Local</span>
-                    @enddisk
-                </div>
             </div>
 
             <div>
@@ -46,11 +35,9 @@
         </div>
 
         <div class="mt-8 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center dark:border-slate-800 dark:text-slate-400">
-            <p>&copy; {{ date('Y') }} KaryaKampus. Dibangun dengan Laravel 13, Tailwind CSS, &amp; Flowbite.</p>
-            <p class="text-slate-400 dark:text-slate-500">
-                @verbatim
-                    Format template variabel: {{ judul_karya }}
-                @endverbatim
+            <p>&copy; {{ date('Y') }} KaryaKampus · {{ config('campus.name', 'Universitas Riau') }}.</p>
+            <p class="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                Repositori Akademik Civitas UNRI
             </p>
         </div>
     </div>
