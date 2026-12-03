@@ -45,7 +45,7 @@
    - Negosiasi konten pada `PublicationController@show`: `Accept: text/markdown` (`wantsMarkdown()`), `Accept: application/json`, dan HTML default.
    - `streamJson`, Server-Sent Events (`eventStream` + `StreamedEvent`) yang dikonsumsi di Dashboard via `EventSource`, Generator CSV stream (`/stream/report`), Response Macros (`apiSuccess`, `apiError`), serta toggle tema Light/Dark berbasis encrypted Cookie.
 8. **UI Editorial Academic Slate + Emerald (Flowbite, Glassmorphism & Dark Mode)**
-   - Antarmuka bersih dan responsif menggunakan **Tailwind CSS v4 + Flowbite v4** dengan pola **Architectural Grid**, *ambient emerald/teal glow*, kartu **Frosted Glassmorphism** (`backdrop-blur`), ikon SVG crisp (tanpa emoji mentah), *Unified Glass Command Search Bar* (shortcut `/`), pagination Flowbite kustom, serta dukungan **Dark Mode penuh** (termasuk styling autofill browser).
+   - Antarmuka bersih dan responsif menggunakan **Tailwind CSS v4 + Flowbite v4** dengan *font pairing* editorial (**Newsreader** untuk judul, **Instrument Sans** untuk body, **JetBrains Mono** untuk kode & metrik), pola **Architectural Grid**, *ambient emerald/teal glow*, kartu **Frosted Glassmorphism** (`backdrop-blur`), *Unified Glass Command Search Bar* (shortcut `/`), *Editorial Index Grid* 10 fakultas, *Asymmetric Split Layout* pada halaman autentikasi, serta dukungan **Dark Mode penuh** (termasuk styling autofill browser).
 
 ---
 
